@@ -98,6 +98,12 @@ h1,h2,h3{font-family:var(--titre);font-weight:400;line-height:1.08;margin:0;text
 .perso[data-bg=bouche] .bras-g~.p-bouche,.perso[data-bd=bouche] .bras-d~.p-bouche,.perso[data-bg=coeur] .bras-g~.p-coeur,.perso[data-bd=coeur] .bras-d~.p-coeur,.perso[data-bg=hanche] .bras-g~.p-hanche,.perso[data-bd=hanche] .bras-d~.p-hanche{display:block}
 .perso[data-bg=coucou] .bras-g{animation:coucou-g .42s ease-in-out infinite alternate}.perso[data-bd=coucou] .bras-d{animation:coucou-d .42s ease-in-out infinite alternate}
 @keyframes coucou-g{from{transform:translate(-7px,2px) rotate(104deg)}to{transform:translate(-7px,2px) rotate(140deg)}}@keyframes coucou-d{from{transform:translate(7px,2px) rotate(-104deg)}to{transform:translate(7px,2px) rotate(-140deg)}}
+/* créatures : ailes, bec, regard fou, surprise */
+.perso .y-surpris{display:none}.animal[data-yeux=surpris] .y-ouverts{display:none}.animal[data-yeux=surpris] .y-surpris{display:block}.animal[data-id=coconuts][data-yeux=surpris] .y-ouverts,.animal[data-id=radar][data-yeux=surpris] .y-ouverts,.animal[data-id=simba][data-yeux=surpris] .y-ouverts{display:block}
+.aile{transform-origin:0 0}.vole .aile-g{animation:aile-g .17s ease-in-out infinite alternate}.vole .aile-d{animation:aile-d .17s ease-in-out infinite alternate}@keyframes aile-g{from{transform:rotate(18deg)}to{transform:rotate(104deg)}}@keyframes aile-d{from{transform:rotate(-18deg)}to{transform:rotate(-104deg)}}
+.toupie-g,.toupie-d{transform-box:fill-box}.toupie-g{transform-origin:20% 40%;animation:toupie 2.300s linear infinite}.toupie-d{transform-origin:90% 60%;animation:toupie 1.500s linear infinite reverse}@keyframes toupie{to{transform:rotate(360deg)}}
+.bavarde .bec-bas{animation:bec .13s ease-in-out infinite alternate}@keyframes bec{from{transform:translateY(-5px)}to{transform:translateY(5px)}}
+.court .patte-g{animation:patte .12s linear infinite alternate}.court .patte-d{animation:patte .12s linear infinite alternate-reverse}@keyframes patte{from{transform:translateY(0)}to{transform:translateY(-14px)}}
 /* ===== La partie ===== */
 .partie{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--pup);--pup:#FF8CC0}
 .scene{position:relative;flex:1 1 0;min-height:170px;overflow:hidden;isolation:isolate}
@@ -294,12 +300,15 @@ const COUP_DE_POUCE = { parEchec: .13, max: .5 };
 
 /* ---------- 3. DIFFICULTÉ : trois styles de jeu, de 7 à 77 ans ---------- */
 const STYLES = [
-  { id: 0, nom: 'Mini',  detail: 'Mots courts, temps doux, images pour aider', age: 'Dès 7 ans',
-    longueurs: [[3, 4], [3, 5], [4, 5], [4, 6], [4, 6], [5, 7], [5, 8]], temps: n => 8.5 + 2.55 * n, accel: .30, etoiles: [.30, .56], danse: 7.5, aide: true },
-  { id: 1, nom: 'Pop',   detail: 'Le bon équilibre pour toute la famille', age: 'Dès 10 ans',
-    longueurs: [[3, 5], [4, 6], [4, 6], [4, 7], [5, 8], [6, 8], [6, 10]], temps: n => 4.7 + 1.5 * n, accel: .38, etoiles: [.40, .68], danse: 3.75, aide: false },
-  { id: 2, nom: 'Idole', detail: 'Mots longs et ballons pressés', age: 'Pour les experts',
-    longueurs: [[4, 6], [5, 7], [5, 8], [6, 8], [6, 9], [7, 10], [8, 13]], temps: n => 3.5 + 1.06 * n, accel: .38, etoiles: [.44, .72], danse: 3.75, aide: false }
+  { id: 0, nom: 'Mini',  detail: 'Les mots du CP et du CE1, en douceur', age: 'Dès 7 ans',
+    longueurs: [[3, 4], [3, 5], [4, 5], [4, 6], [4, 6], [5, 7], [5, 8]], temps: n => 8.5 + 2.55 * n, accel: .30, etoiles: [.30, .56], danse: 7.5, aide: true,
+    mots: () => ({ 1: 1 }) },
+  { id: 1, nom: 'Pop',   detail: 'Les mots du CE2 au CM2, pour toute la famille', age: 'Dès 10 ans',
+    longueurs: [[3, 5], [4, 6], [4, 6], [4, 7], [5, 8], [6, 8], [6, 10]], temps: n => 4.7 + 1.5 * n, accel: .38, etoiles: [.40, .68], danse: 3.75, aide: false,
+    mots: m => ({ 1: .82 - m * .1, 2: .18 + m * .1 }) },
+  { id: 2, nom: 'Idole', detail: 'Des mots longs et rares, des ballons pressés', age: 'Pour les experts',
+    longueurs: [[4, 6], [5, 7], [5, 8], [6, 8], [6, 9], [7, 10], [8, 13]], temps: n => 3.5 + 1.06 * n, accel: .38, etoiles: [.44, .72], danse: 3.75, aide: false,
+    mots: m => ({ 1: Math.max(0, .24 - m * .08), 2: .46 - m * .04, 3: .30 + m * .08 }) }
 ];
 
 /* ---------- 4. LES 7 MONDES ---------- */
@@ -328,7 +337,7 @@ function ficheNiveau(n, style) {
   const pieges = m === 0 ? 0 : M.effet === 'pieges' ? 1 + Math.floor((e - 1) / 4) : m === 6 ? 2 : (e > 6 ? 1 : 0);
   const histoire = BONUS_HISTOIRES.indexOf(e);
   return { n, m, e, boss, nb, longueurs, effets, pieges, melange: boss || M.effet === 'tout', temps: l => S.temps(l) * vitesse * (['miroir', 'tete', 'nuages'].includes(M.effet) || m === 6 ? 1.18 : 1),
-    histoire: histoire >= 0 ? m * 2 + histoire : -1, jeu: BONUS_JEUX.includes(e) };
+    poids: S.mots(m), histoire: histoire >= 0 ? m * 2 + histoire : -1, jeu: BONUS_JEUX.includes(e) };
 }
 
 /* ---------- 5. POINTS ---------- */
@@ -342,65 +351,359 @@ const PISTES = { menu: { mesures: 16, gain: .85 }, jeu: { mesures: 32, gain: .8 
 const MARGE_AUDIO = .25;                  // marge ajoutée avant et après chaque boucle pour qu'elle tourne sans trou
 
 /* =====================================================================
-   LES MOTS — orthographe vérifiée, avec une image quand elle existe.
-   Les longueurs, les palindromes et les lettres sont calculés par le code.
-   Pour ajouter un mot : « mot=🖼️ » (ou juste « mot ») dans la liste, c'est tout.
+   LES MOTS — plus de 6 400, classés en trois niveaux d'après les mots relevés
+   dans les manuels scolaires : 1 = CP et CE1, 2 = CE2 à CM2, 3 = plus rares.
+   L'orthographe a été vérifiée avec un dictionnaire. Les longueurs, les
+   palindromes et les lettres sont calculés par le code.
+   Pour ajouter un mot : « mot » ou « mot=🖼️ » dans la liste du bon niveau.
    ===================================================================== */
-const LISTE_MOTS = `
-ami=🤝,sac=🎒,lac=🏞️,riz=🍚,jus=🧃,thé=🍵,bus=🚌,mer=🌊,feu=🔥,roi=🤴,nez=👃,lit=🛏️,clé=🔑,sel=🧂,blé=🌾,mur=🧱,île=🏝️,coq=🐓,rat=🐀,arc=🏹,bol=🥣,duo=👯,fan=🙌,rap=🎤,six=6️⃣,dix=🔟,pin=🌲,air=💨,ski=🎿,jeu=🎮,mot=💬,son=🔊,vie=💗,fée=🧚,eau=💧,zoo=🦓,top=🔝,fil=🧵,sud=🧭,
-âne=🐴,oie,pie=🐦,ver=🐛,bal=💃,bec=🐤,duc=🎩,fer=🧲,gel=❄️,lys=⚜️,mai=📆,mât=⛵,nid=🐣,nom=📛,oui=👍,pas=👣,pot=🍯,pré=🐄,rue=🏘️,sol=🎵,toi=👉,moi=🙋,tas=🍂,vol=🛫,vue=👀,yak=🐂,écu=🛡️,épi=🌽,âge=🎂,âme=✨,box=📦,but=🥅,cap=🧭,car=🚌,cil=👁️,col=👔,cor=📯,cri=😱,don=🎁,fin=🏁,gui=🌿,jet=✈️,kit=🧰,loi=⚖️,lot=🎁,mie=🍞,pic=⛰️,roc=🪨,sou=🪙,vis=🔩,gym=🤸,bon=👌,gai=😊,fou=🤪,mou=🧸,dur=🪨,uni=🤝,vif=⚡,tir=🥅,cou=🦒,dos=🎒,main=✋,
-chat=🐱,lion=🦁,loup=🐺,ours=🐻,lune=🌙,star=⭐,rose=🌹,fête=🎉,vélo=🚲,pain=🍞,kiwi=🥝,café=☕,gant=🧤,robe=👗,pied=🦶,dent=🦷,nuit=🌃,ciel=🌤️,Noël=🎄,bébé=👶,papa=👨,auto=🚗,moto=🏍️,taxi=🚕,tram=🚊,port=⚓,pont=🌉,lait=🥛,miel=🍯,luge=🛷,judo=🥋,golf=⛳,yoga=🧘,jazz=🎷,note=🎵,rock=🎸,noix=🌰,maïs=🌽,flan=🍮,vent=🌬️,zéro=0️⃣,sept=7️⃣,cube=🧊,idée=💡,rêve=💭,joie=😄,ange=👼,roue=🎡,lama=🦙,ogre=👹,vase=🏺,sofa=🛋️,film=🎬,œuf=🥚,néon=🌃,rime=📝,
-abri=⛺,aide=🤝,aile=🦅,amie=👭,août=📆,aube=🌅,bain=🛁,banc=🪑,bête=🐾,beau=😍,bise=😘,bleu=🔵,bloc=🧱,bois=🪵,bond=🦘,bouc=🐐,boum=💥,boxe=🥊,bras=💪,brin=🌱,cage=🐹,cake=🍰,camp=🏕️,cane=🦆,cape=🦸,cent=💯,cerf=🦌,char=🎪,chef=👨‍🍳,chou=🥬,cime=🏔️,cinq=5️⃣,cire=🕯️,cité=🏙️,clap=🎬,clic=🖱️,clou=🔨,club=♣️,coco=🥥,code=🔢,côte=🏖️,cour=🏫,croc=🦷,dame=👩,date=📅,daim=🦌,défi=💪,deux=2️⃣,diva=👸,dodo=😴,doux=🧸,drap=🛏️,dune=🏜️,élan=🏃,épée=🤺,étui=👓,euro=💶,face=🙂,faim=😋,faon=🦌,fève=👑,fils=👦,flot=🌊,foin=🌾,foot=⚽,fort=💪,four=🍕,gare=🚉,gong=🔔,grue=🏗️,gris=🐘,gros=🐘,haie=🌿,haut=⬆️,hier=📅,huit=8️⃣,iris=🌸,jean=👖,joli=😊,jour=🌞,juin=📆,jupe=👗,jury=👩‍⚖️,kart=🏎️,kilo=⚖️,lent=🐢,lieu=📍,lire=📖,loge=🎭,logo=🎨,loin=🔭,long=🐍,loto=🎱,lynx=🐈,lyre=🎵,mage=🧙,mail=📧,mare=🐸,mars=📆,mère=👩,midi=🕛,mime=🎭,mine=⛏️,mini=🐭,mode=👗,mois=📆,mont=⛰️,mule=🐴,mûre=🍇,nage=🏊,nain=🧙,neuf=9️⃣,noir=⚫,nord=🧭,nous=👫,œil=👁️,onde=📻,onze=⚽,orge=🌾,ouïe=👂,page=📄,paix=🕊️,paon=🦚,parc=🌳,part=🍰,pâte=🥧,peau=✋,peur=😨,père=👨,pile=🔋,pion=♟️,plan=🗺️,plat=🍽️,pneu=🚗,poil=🐕,pois=🟢,pôle=🐻‍❄️,polo=👕,porc=🐷,prix=🏅,puce=🐶,pull=👕,puma=🐆,punk=🎸,quai=🚉,quiz=❓,raie=🐟,rang=🥇,ring=🥊,rire=😂,rive=🏞️,rond=⚪,roux=🦊,ruse=🦊,sage=😇,saut=🤸,seau=🪣,site=🌐,soda=🥤,soin=🩹,soie=🐛,soif=🥤,soir=🌆,stop=🛑,surf=🏄,tard=🌙,tata=👩,télé=📺,test=📝,tête=🙂,thon=🐟,tige=🌿,tipi=⛺,toit=🏠,tour=🗼,toux=🤧,trac=😬,trou=🕳️,truc=🪄,tuba=🎺,tube=🧪,tutu=🩰,vers=📜,vert=🟢,vide=⬜,vœu=🌠,voix=🎤,volt=⚡,vrai=✅,faux=❌,yeux=👀,zone=🚧,zoom=🔍,jade=💚,papi=👴,
-cœur=💖,danse=💃,piano=🎹,radio=📻,micro=🎤,scène=🎭,album=💿,radar=📡,kayak=🛶,rotor=🚁,lapin=🐰,panda=🐼,koala=🐨,tigre=🐯,zèbre=🦓,singe=🐵,poule=🐔,vache=🐮,crabe=🦀,hibou=🦉,cygne=🦢,renne=🦌,chien=🐶,pomme=🍎,poire=🍐,melon=🍈,pizza=🍕,sushi=🍣,crêpe=🥞,sucre=🍬,glace=🍨,tarte=🥧,pâtes=🍝,fleur=🌸,arbre=🌳,sapin=🌲,herbe=🌿,neige=❄️,pluie=🌧️,nuage=☁️,orage=⛈️,plage=🏖️,océan=🌊,terre=🌍,école=🏫,livre=📖,stylo=🖊️,lampe=💡,photo=📷,train=🚆,avion=✈️,fusée=🚀,métro=🚇,ville=🏙️,route=🛣️,tente=⛺,porte=🚪,balai=🧹,savon=🧼,bisou=😘,amour=❤️,câlin=🤗,reine=👸,robot=🤖,clown=🤡,coupe=🏆,super=🦸,repas=🍽️,étape=🚩,trace=👣,opéra=🎭,tempo=🥁,disco=🕺,magie=✨,forêt=🌲,bravo=👏,merci=🙏,salut=👋,idole=🌟,poche=👖,calme=🍃,jeudi=📅,
-adieu=👋,aider=🤝,aimer=❤️,algue=🌿,allée=🌳,ancre=⚓,angle=📐,année=📆,appel=📞,arène=🏟️,arrêt=🛑,astre=🌟,atlas=🗺️,atout=🃏,avril=📆,bague=💍,balle=🎾,banjo=🪕,barbe=🧔,basse=🎸,bâton=🪄,béret=🎨,biche=🦌,bijou=💍,bille=🔮,bison=🦬,blanc=⚪,blond=👱,boire=🥤,boîte=📦,boule=🔮,brave=🦸,brise=🍃,bruit=🔊,brume=🌫️,bulle=💬,cadre=🖼️,canne=🧓,canot=🛶,carré=🟦,carte=🗺️,cèdre=🌲,champ=🌾,chant=🎶,chaud=🥵,cible=🎯,clair=☀️,cobra=🐍,colis=📦,colle=🧴,conte=📖,corde=🪢,corps=🧍,coton=☁️,coude=💪,crème=🍦,cuire=🍳,cycle=♻️,début=🎬,décor=🎭,divan=🛋️,doigt=☝️,droit=📏,drôle=😂,écran=🖥️,écrin=💍,élève=🧑‍🎓,encre=🖋️,ennui=🥱,envie=😍,envol=🛫,essai=🏉,étang=🏞️,fable=🦊,farce=🤡,faune=🦁,félin=🐆,ferme=🚜,fille=👧,final=🏁,flair=👃,flore=🌺,flûte=🎶,foire=🎡,folie=🤪,force=💪,foule=👥,frère=👦,frite=🍟,froid=🥶,front=🙂,fruit=🍇,fumée=💨,furet=🐾,futur=🔮,gagné=🏆,galet=🪨,gamme=🎼,gazon=🌿,géant=🦕,genou=🦵,geste=👋,gilet=🦺,givre=❄️,globe=🌐,gomme=✏️,grain=🌾,grand=🦒,grêle=🌨️,guêpe=🐝,guide=🧭,habit=👗,heure=⏰,hiver=⛄,hôtel=🏨,huile=🫒,hyène=🐾,igloo=🧊,image=🖼️,jaune=🟡,jouer=🎲,jouet=🧸,joyau=💎,lacet=👟,laine=🧶,laser=🔦,laver=🧼,léger=🎈,lèvre=👄,libre=🕊️,ligne=📏,lilas=🌸,linge=🧺,liste=📋,litre=🥛,loupe=🔍,lundi=📆,lutin=🧝,maman=👩,mamie=👵,manga=📚,mardi=📆,marin=⚓,match=⚽,matin=🌅,météo=🌦️,mètre=📏,monde=🌍,morse=🦭,moule=🧁,musée=🏛️,nager=🏊,navet=🥕,neveu=👦,nièce=👧,noble=👑,nœud=🎀,odeur=👃,olive=🫒,ombre=👤,oncle=👨,ongle=💅,opale=💎,orgue=🎹,orque=🐋,outil=🔧,ovale=🥚,paire=👟,palme=🌴,panne=🔧,patin=⛸️,patte=🐾,pause=⏸️,pêche=🍑,pelle=🏖️,pente=⛰️,perle=📿,petit=🐣,phare=🗼,pièce=🪙,piège=🪤,pince=🦀,piste=🎿,place=🏟️,plume=🪶,poème=📜,poète=✍️,poing=✊,point=⚫,pompe=⛽,poney=🐴,pouce=👍,prune=🍇,puits=🪣,purée=🥔,queue=🐕,radis=🥗,rayon=🌞,récré=🏫,règle=📏,repos=😌,rêver=💭,roche=🪨,roman=📚,ronde=💃,rouge=🔴,royal=👑,ruban=🎀,rubis=💎,ruche=🐝,rugby=🏉,sable=🏖️,sabot=🐴,sabre=🤺,salon=🛋️,salsa=💃,samba=💃,santé=💪,sauce=🥫,saule=🌳,score=🥇,seize=🔢,selle=🐎,semer=🌱,sirop=🍯,skate=🛹,snack=🍿,sœur=👧,soupe=🍲,sport=🏅,stade=🏟️,style=😎,table=🪑,talon=👠,tango=💃,tapis=🧞,tasse=☕,temps=⏳,texte=📄,toast=🍞,toile=🕸️,totem=🗿,treize=🔢,trois=3️⃣,tronc=🪵,trône=👑,tuile=🏠,tuyau=🚿,union=🤝,usine=🏭,vague=🌊,valse=💃,verre=🥛,veste=🧥,vidéo=📹,vigne=🍇,vitre=🪟,vivre=💗,voile=⛵,volet=🪟,voler=🕊️,wagon=🚃,yacht=🛥️,zeste=🍋,lotus=🌸,
-ballon=🎈,étoile=🌟,soleil=🌞,gâteau=🎂,bonbon=🍬,cookie=🍪,banane=🍌,citron=🍋,fraise=🍓,cerise=🍒,orange=🍊,ananas=🍍,tomate=🍅,oignon=🧅,patate=🥔,salade=🥗,burger=🍔,frites=🍟,cactus=🌵,tulipe=🌷,montre=⌚,cahier=📓,crayon=✏️,dessin=🖍️,souris=🐭,cochon=🐷,mouton=🐑,canard=🦆,tortue=🐢,requin=🦈,girafe=🦒,dragon=🐉,cheval=🐴,renard=🦊,fourmi=🐜,animal=🐾,maison=🏠,jardin=🏡,camion=🚚,bateau=⛵,violon=🎻,casque=🎧,bottes=👢,cadeau=🎁,bougie=🕯️,pirate=🏴‍☠️,sirène=🧜,volcan=🌋,désert=🏜️,comète=☄️,espace=🌌,amitié=🤝,serres=🦅,avocat=🥑,basket=🏀,tennis=🎾,manège=🎠,groupe=👯,public=👏,rythme=🥁,coucou=👋,cabane=🛖,miroir=🪞,prénom=📛,trésor=💰,
-acteur=🎭,action=🎬,agneau=🐑,alarme=🚨,amande=🌰,argent=💰,aurore=🌅,avenir=🔮,averse=🌧️,bagage=🧳,balade=🚶,balcon=🪴,bambou=🎍,barque=🛶,bavard=🗣️,beauté=💄,berger=🐑,beurre=🧈,billet=🎫,biscuit=🍪,blague=😂,bolide=🏎️,bonnet=🧶,bosse=🐪,bouche=👄,boucle=👂,bouton=🔘,brebis=🐑,brique=🧱,bronze=🥉,brosse=🪥,bureau=🗄️,caméra=🎥,canapé=🛋️,carnet=📒,castor=🦫,cercle=⭕,chaîne=⛓️,chaise=🪑,chance=🍀,charme=✨,cheveu=💇,chèvre=🐐,cigale=🦗,cinéma=🍿,cirque=🎪,ciseau=✂️,cloche=🔔,coffre=🧰,copain=👬,copine=👭,course=🏃,cousin=👦,défilé=🎉,départ=🏁,donner=🎁,dormir=😴,doudou=🧸,douche=🚿,éclair=⚡,énigme=❓,enfant=🧒,envers=🙃,épaule=💪,éponge=🧽,équipe=🤝,érable=🍁,étable=🐄,facile=👌,farine=🌾,faucon=🦅,festin=🍗,flaque=💧,flèche=🏹,flocon=❄️,foudre=⚡,garage=🚗,garçon=👦,gaufre=🧇,gentil=😊,glaçon=🧊,goûter=🍪,grappe=🍇,grelot=🔔,griffe=🐾,grotte=🦇,humour=😂,iguane=🦎,jaguar=🐆,joyeux=😄,jumeau=👯,jungle=🌴,kimono=👘,langue=👅,légume=🥦,lettre=✉️,lézard=🦎,limace=🐌,lionne=🦁,loutre=🦦,malice=😏,manger=🍽️,mangue=🥭,manoir=🏰,marché=🛒,marron=🌰,masque=🎭,méduse=🐙,minuit=🕛,minute=⏱️,moteur=⚙️,moulin=🌬️,mousse=🛁,muguet=🌿,muscle=💪,narval=🐋,nature=🌿,navire=🚢,nombre=🔢,nougat=🍬,oiseau=🐦,orteil=🦶,otarie=🦭,ourson=🧸,paille=🥤,palais=🏰,panier=🧺,papier=📄,paquet=📦,parade=🎉,parfum=🌸,parler=🗣️,peigne=💇,persil=🌿,pétale=🌸,phoque=🦭,pilote=👨‍✈️,piment=🌶️,plante=🌱,podium=🏆,poésie=📜,poivre=🧂,police=🚓,potion=🧪,poulet=🍗,poupée=🪆,puzzle=🧩,pyjama=😴,python=🐍,quatre=4️⃣,quille=🎳,racine=🌱,raisin=🍇,rapide=⚡,reflet=🪞,regard=👀,réveil=⏰,rideau=🎭,rigolo=🤣,rocher=🪨,safari=🦒,saison=🍂,samedi=📆,saumon=🐟,sauter=🤸,savane=🦁,secret=🤫,sieste=😴,soirée=🌃,sommet=🏔️,sorbet=🍧,source=💧,statue=🗽,talent=🌟,timbre=✉️,timide=😳,tiroir=🗄️,tisane=🍵,tonton=👨,torche=🔦,toucan=🦜,toupie=🪀,trèfle=🍀,tresse=👧,tricot=🧶,triste=😢,trompe=🐘,truite=🐟,tunnel=🚇,valise=🧳,vapeur=♨️,ventre=😋,violet=🟣,virage=🛣️,visage=🙂,visite=🏛️,voisin=👋,volant=🏎️,volley=🏐,voyage=🧳,yaourt=🥛,zigzag=⚡,chaton=🐱,chiot=🐶,fusion=✨,hockey=🏒,karaté=🥋,ourlet=🧵,rugir=🦁,
-licorne=🦄,musique=🎵,guitare=🎸,concert=🎤,chanson=🎶,refrain=🎶,danseur=🕺,baleine=🐋,dauphin=🐬,poisson=🐟,abeille=🐝,pieuvre=🐙,hamster=🐹,gorille=🦍,serpent=🐍,carotte=🥕,brocoli=🥦,fromage=🧀,popcorn=🍿,horloge=🕰️,baskets=👟,foulard=🧣,diamant=💎,galaxie=🌌,planète=🪐,sourire=😊,chapeau=🎩,manteau=🧥,piscine=🏊,voiture=🚗,pompier=🚒,facteur=📬,fantôme=👻,monstre=👾,vampire=🧛,parasol=⛱️,flamant=🦩,bouquet=💐,karaoké=🎤,mélodie=🎼,camping=🏕️,paroles=📝,vedette=⭐,costume=👗,château=🏰,
-affiche=🖼️,ampoule=💡,antenne=📡,armoire=🚪,arrivée=🏁,artiste=🎨,atelier=🛠️,automne=🍂,beignet=🍩,biberon=🍼,bonjour=👋,bonsoir=🌙,branche=🌿,brioche=🥐,cantine=🍽️,caramel=🍮,caribou=🦌,cascade=💦,célèbre=🌟,céréale=🥣,cerveau=🧠,chameau=🐪,chanter=🎤,cigogne=🐦,clavier=⌨️,colibri=🐦,collier=📿,colline=⛰️,colombe=🕊️,corbeau=🐦,couleur=🌈,courage=🦁,cuisine=🍳,curieux=🧐,dessert=🍰,docteur=🩺,écharpe=🧣,échelle=🪜,endroit=👍,épinard=🥬,famille=👨‍👩‍👧‍👦,fenêtre=🪟,feuille=🍃,février=📆,ficelle=🧵,flamme=🔥,fossile=🦴,gazelle=🦌,glisser=⛸️,grandir=🌱,grimper=🧗,guépard=🐆,hameçon=🎣,horizon=🌅,insecte=🐞,janvier=📆,juillet=📆,lecture=📖,lessive=🧺,luciole=✨,lumière=💡,machine=⚙️,magique=🪄,maillot=👕,marelle=👣,marteau=🔨,message=💬,moineau=🐦,monnaie=🪙,octobre=🎃,oreille=👂,origami=🦢,palmier=🌴,pancake=🥞,pêcheur=🎣,pélican=🐦,peluche=🧸,pinceau=🖌️,placard=🚪,plongée=🤿,potager=🥕,potiron=🎃,poulain=🐴,poussin=🐥,prairie=🌾,quartz=💎,raconter=📖,recette=📖,rentrée=🎒,rigoler=😂,rivière=🏞️,rosier=🌹,sablier=⏳,sandale=👡,science=🔬,semaine=📆,sifflet=📣,silence=🤫,sommeil=😴,sucette=🍭,tambour=🥁,tartine=🍞,taureau=🐂,tempête=🌪️,théâtre=🎭,théière=🫖,torrent=🏞️,tournoi=🏆,travail=💼,trousse=✏️,univers=🌌,vanille=🍦,village=🏘️,vitesse=💨,vitrine=🛍️,voyager=🧳,cousine=👧,coquine=😏,rigolote=🤣,framboise=🍓,
-papillon=🦋,éléphant=🐘,écureuil=🐿️,pastèque=🍉,baguette=🥖,sandwich=🥪,chocolat=🍫,lunettes=👓,couronne=👑,surprise=🎁,football=⚽,tracteur=🚜,magicien=🎩,sorcière=🧙,vacances=🏖️,boussole=🧭,escargot=🐌,crevette=🦐,araignée=🕷️,hérisson=🦔,pingouin=🐧,montagne=⛰️,batterie=🥁,aventure=🗺️,acrobate=🤸,chouette=🦉,peinture=🎨,princesse=👸,
-aiguille=🪡,assiette=🍽️,aquarium=🐠,autruche=🐦,bonhomme=⛄,brillant=✨,calendrier=📆,casserole=🍲,cavalier=🏇,champion=🏆,chaudron=🧪,chuchoter=🤫,colorier=🖍️,courrier=📬,cuillère=🥄,danseuse=💃,déjeuner=🥪,dentiste=🦷,dessiner=✏️,dimanche=📆,escalier=🪜,explorer=🧭,fauteuil=🛋️,fontaine=⛲,gendarme=👮,haricot=🌱,histoire=📖,jongleur=🤹,jumelles=🔭,limonade=🥤,marathon=🏃,marmotte=🐹,mercredi=📆,mosaïque=🎨,moutarde=🌭,musicien=🎻,myrtille=🫐,novembre=📆,nénuphar=🐸,omelette=🍳,orchidée=🌸,panthère=🐆,partager=🤝,patience=⏳,peintre=🎨,perruche=🦜,pianiste=🎹,plongeur=🤿,poubelle=🗑️,pyramide=🔺,raquette=🎾,réfléchir=🤔,scarabée=🪲,sculpture=🗿,souvenir=📸,spirale=🌀,sucrerie=🍭,tablette=📱,tirelire=🐷,toboggan=🎢,tonnerre=⛈️,tourtereau=🕊️,traîneau=🛷,tremplin=🤸,trottoir=🚶,triangle=🔺,tropical=🌴,vaisseau=🚀,vendredi=📆,victoire=🏆,violette=🌸,coloriage=🖍️,
-croissant=🥐,kangourou=🦘,crocodile=🐊,perroquet=🦜,dinosaure=🦕,tournesol=🌻,parapluie=☂️,téléphone=📱,orchestre=🎼,saxophone=🎷,trompette=🎺,spectacle=🎭,ambulance=🚑,télescope=🔭,guirlande=🎄,arc-en-ciel=🌈,
-aquarelle=🎨,ascenseur=🛗,boulanger=🥖,capitaine=⚓,catamaran=⛵,chaussure=👟,chevalier=🛡️,confiture=🍓,courageux=🦁,courgette=🥒,détective=🕵️,diplodocus=🦕,embrasser=😘,escalader=🧗,étincelle=✨,fabuleux=🌟,funambule=🎪,harmonica=🎶,invisible=👻,jardinier=🌻,libellule=🌿,maîtresse=👩‍🏫,mandarine=🍊,mélodieux=🎵,merveille=🌟,multicolore=🌈,musaraigne=🐭,parachute=🪂,passeport=🛂,pâtissier=🧁,pissenlit=🌼,pistache=🍨,printemps=🌷,promenade=🚶,septembre=📆,serpentin=🎊,spaghetti=🍝,tambourin=🥁,tournevis=🪛,vertigineux=🎢,xylophone=🎶,champêtre=🌾,
-grenouille=🐸,coccinelle=🐞,champignon=🍄,télévision=📺,ordinateur=💻,microphone=🎤,projecteur=🔦,paillettes=✨,astronaute=👩‍🚀,microscope=🔬,crépuscule=🌆,
-abracadabra=🪄,balançoire=🌳,bicyclette=🚲,brouillard=🌫️,chaussette=🧦,citrouille=🎃,clémentine=🍊,coquelicot=🌺,coquillage=🐚,couverture=🛏️,dentifrice=🪥,dromadaire=🐪,extraordinaire=🌟,gymnastique=🤸,hirondelle=🐦,infirmière=🩺,instrument=🎻,labyrinthe=🌀,locomotive=🚂,maquillage=💄,marguerite=🌼,mousquetaire=🤺,pamplemousse=🍊,parfumerie=🌸,porcelaine=🍽️,professeur=👩‍🏫,ratatouille=🍆,récréation=🏫,ribambelle=👧,sauterelle=🦗,supermarché=🛒,tartelette=🥧,thermomètre=🌡️,tourbillon=🌪️,trampoline=🤸,trapéziste=🎪,troubadour=🪕,ventriloque=🎭,vétérinaire=🐶,explorateur=🧭,déguisement=🎭,imagination=💭,boulangerie=🥖,saperlipopette=😮,kaléidoscope=🔮,réfrigérateur=🧊,télécommande=📺,applaudir=👏,applaudissement=👏,émerveillement=🤩,
-hippopotame=🦛,gourmandise=🍭,trottinette=🛴,hélicoptère=🚁,marionnette=🎭,chorégraphie=💃,bibliothèque=📚,photographie=📸,anniversaire=🎂,montgolfière=🎈,constellation=✨,
-feu d’artifice=🎆,barbe à papa=🍭,coup de cœur=💘,patin à glace=⛸️,pain d’épices=🍪,grand huit=🎢,pomme d’amour=🍎,album photo=📸,bulle de savon=🧼,sac à dos=🎒,feu de camp=🏕️,cache-cache=🙈,ver luisant=✨,petit pois=🟢,robe de bal=👗,bonne nuit=🌙,boule de neige=⛄,clair de lune=🌙,étoile de mer=⭐,pomme de pin=🌲,poisson rouge=🐠,nœud papillon=🎀,saute-mouton=🐑,porte-bonheur=🍀,chauve-souris=🦇,cerf-volant=🪁,pique-nique=🧺,crème glacée=🍦,jour de fête=🎉,rayon de soleil=🌞,étoile filante=🌠,casse-noisette=🌰,rouge-gorge=🐦,grand-mère=👵,grand-père=👴,
-ici=📍,non=👎,gag=🤣,tôt=🌅,pop=🎈,été=☀️,solos=🎸,sagas=📚,elle=👧
-`;
+const LISTES_MOTS = {
+  1: `ami=🤝,sac=🎒,lac=🏞️,riz=🍚,jus=🧃,thé=🍵,bus=🚌,mer=🌊,feu=🔥,roi=🤴,nez=👃,lit=🛏️,clé=🔑,sel=🧂,blé=🌾,mur=🧱,île=🏝️,coq=🐓,rat=🐀,arc=🏹,bol=🥣,rap=🎤,six=6️⃣,dix=🔟,pin=🌲,air=💨,ski=🎿,jeu=🎮,mot=💬,son=🔊,
+vie=💗,fée=🧚,eau=💧,zoo=🦓,top=🔝,fil=🧵,sud=🧭,âne=🐴,oie,pie=🐦,ver=🐛,bal=💃,bec=🐤,duc=🎩,fer=🧲,gel=❄️,lys=⚜️,mai=📆,mât=⛵,nid=🐣,nom=📛,oui=👍,pas=👣,pot=🍯,pré=🐄,rue=🏘️,sol=🎵,toi=👉,moi=🙋,tas=🍂,vol=🛫,
+vue=👀,épi=🌽,âge=🎂,âme=✨,box=📦,but=🥅,cap=🧭,car=🚌,cil=👁️,col=👔,cor=📯,cri=😱,don=🎁,fin=🏁,gui=🌿,jet=✈️,loi=⚖️,lot=🎁,mie=🍞,pic=⛰️,roc=🪨,sou=🪙,vis=🔩,bon=👌,gai=😊,fou=🤪,mou=🧸,dur=🪨,uni=🤝,vif=⚡,tir=🥅,
+cou=🦒,dos=🎒,main=✋,chat=🐱,lion=🦁,loup=🐺,ours=🐻,lune=🌙,star=⭐,rose=🌹,fête=🎉,vélo=🚲,pain=🍞,kiwi=🥝,café=☕,gant=🧤,robe=👗,pied=🦶,dent=🦷,nuit=🌃,ciel=🌤️,Noël=🎄,bébé=👶,papa=👨,auto=🚗,moto=🏍️,taxi=🚕,
+tram=🚊,port=⚓,pont=🌉,lait=🥛,miel=🍯,luge=🛷,judo=🥋,golf=⛳,note=🎵,rock=🎸,noix=🌰,maïs=🌽,flan=🍮,vent=🌬️,zéro=0️⃣,sept=7️⃣,cube=🧊,idée=💡,rêve=💭,joie=😄,ange=👼,roue=🎡,lama=🦙,ogre=👹,vase=🏺,film=🎬,
+œuf=🥚,rime=📝,abri=⛺,aide=🤝,aile=🦅,amie=👭,août=📆,aube=🌅,bain=🛁,banc=🪑,bête=🐾,beau=😍,bise=😘,bleu=🔵,bloc=🧱,bois=🪵,bond=🦘,bouc=🐐,boum=💥,boxe=🥊,bras=💪,brin=🌱,cage=🐹,cake=🍰,camp=🏕️,cane=🦆,cape=🦸,
+cent=💯,cerf=🦌,char=🎪,chef=👨‍🍳,chou=🥬,cime=🏔️,cinq=5️⃣,cire=🕯️,cité=🏙️,clic=🖱️,clou=🔨,club=♣️,coco=🥥,code=🔢,côte=🏖️,cour=🏫,croc=🦷,dame=👩,date=📅,daim=🦌,défi=💪,deux=2️⃣,diva=👸,dodo=😴,doux=🧸,
+drap=🛏️,dune=🏜️,élan=🏃,épée=🤺,étui=👓,euro=💶,face=🙂,faim=😋,faon=🦌,fève=👑,fils=👦,flot=🌊,foin=🌾,foot=⚽,fort=💪,four=🍕,gare=🚉,grue=🏗️,gris=🐘,gros=🐘,haie=🌿,haut=⬆️,hier=📅,huit=8️⃣,iris=🌸,jean=👖,
+joli=😊,jour=🌞,juin=📆,jupe=👗,kilo=⚖️,lent=🐢,lieu=📍,lire=📖,loge=🎭,loin=🔭,long=🐍,loto=🎱,lynx=🐈,mail=📧,mare=🐸,mars=📆,mère=👩,midi=🕛,mine=⛏️,mini=🐭,mode=👗,mois=📆,mont=⛰️,mule=🐴,mûre=🍇,nage=🏊,
+nain=🧙,neuf=9️⃣,noir=⚫,nord=🧭,nous=👫,œil=👁️,onde=📻,onze=⚽,orge=🌾,ouïe=👂,page=📄,paix=🕊️,paon=🦚,parc=🌳,part=🍰,pâte=🥧,peau=✋,peur=😨,père=👨,pile=🔋,pion=♟️,plan=🗺️,plat=🍽️,pneu=🚗,poil=🐕,pois=🟢,
+pôle=🐻‍❄️,polo=👕,porc=🐷,prix=🏅,puce=🐶,pull=👕,punk=🎸,quai=🚉,quiz=❓,raie=🐟,rang=🥇,rire=😂,rive=🏞️,rond=⚪,roux=🦊,ruse=🦊,sage=😇,saut=🤸,seau=🪣,site=🌐,soin=🩹,soie=🐛,soif=🥤,soir=🌆,stop=🛑,surf=🏄,
+tard=🌙,télé=📺,test=📝,tête=🙂,thon=🐟,tige=🌿,toit=🏠,tour=🗼,toux=🤧,trac=😬,trou=🕳️,truc=🪄,tube=🧪,vers=📜,vert=🟢,vide=⬜,vœu=🌠,voix=🎤,volt=⚡,vrai=✅,faux=❌,yeux=👀,zone=🚧,zoom=🔍,cœur=💖,danse=💃,
+piano=🎹,radio=📻,micro=🎤,scène=🎭,album=💿,radar=📡,kayak=🛶,rotor=🚁,lapin=🐰,panda=🐼,koala=🐨,tigre=🐯,zèbre=🦓,singe=🐵,poule=🐔,vache=🐮,crabe=🦀,hibou=🦉,cygne=🦢,renne=🦌,chien=🐶,pomme=🍎,poire=🍐,
+melon=🍈,pizza=🍕,sushi=🍣,crêpe=🥞,sucre=🍬,glace=🍨,tarte=🥧,pâtes=🍝,fleur=🌸,arbre=🌳,sapin=🌲,herbe=🌿,neige=❄️,pluie=🌧️,nuage=☁️,orage=⛈️,plage=🏖️,océan=🌊,terre=🌍,école=🏫,livre=📖,stylo=🖊️,lampe=💡,
+photo=📷,train=🚆,avion=✈️,fusée=🚀,métro=🚇,ville=🏙️,route=🛣️,tente=⛺,porte=🚪,balai=🧹,savon=🧼,bisou=😘,amour=❤️,câlin=🤗,reine=👸,robot=🤖,clown=🤡,coupe=🏆,super=🦸,repas=🍽️,étape=🚩,trace=👣,opéra=🎭,
+tempo=🥁,disco=🕺,magie=✨,forêt=🌲,bravo=👏,merci=🙏,salut=👋,poche=👖,calme=🍃,jeudi=📅,adieu=👋,aider=🤝,aimer=❤️,algue=🌿,allée=🌳,ancre=⚓,angle=📐,année=📆,appel=📞,arène=🏟️,arrêt=🛑,astre=🌟,atlas=🗺️,
+atout=🃏,avril=📆,bague=💍,balle=🎾,barbe=🧔,basse=🎸,bâton=🪄,béret=🎨,biche=🦌,bijou=💍,bille=🔮,bison=🦬,blanc=⚪,blond=👱,boire=🥤,boîte=📦,boule=🔮,brave=🦸,brise=🍃,bruit=🔊,brume=🌫️,bulle=💬,cadre=🖼️,
+canne=🧓,canot=🛶,carré=🟦,carte=🗺️,cèdre=🌲,champ=🌾,chant=🎶,chaud=🥵,cible=🎯,clair=☀️,colis=📦,colle=🧴,conte=📖,corde=🪢,corps=🧍,coton=☁️,coude=💪,crème=🍦,cuire=🍳,cycle=♻️,début=🎬,décor=🎭,divan=🛋️,
+doigt=☝️,droit=📏,drôle=😂,écran=🖥️,élève=🧑‍🎓,encre=🖋️,ennui=🥱,envie=😍,envol=🛫,essai=🏉,étang=🏞️,fable=🦊,farce=🤡,faune=🦁,félin=🐆,ferme=🚜,fille=👧,final=🏁,flair=👃,flore=🌺,flûte=🎶,foire=🎡,folie=🤪,
+force=💪,foule=👥,frère=👦,frite=🍟,froid=🥶,front=🙂,fruit=🍇,fumée=💨,futur=🔮,gagné=🏆,galet=🪨,gamme=🎼,gazon=🌿,géant=🦕,genou=🦵,geste=👋,gilet=🦺,givre=❄️,globe=🌐,gomme=✏️,grain=🌾,grand=🦒,grêle=🌨️,
+guêpe=🐝,guide=🧭,habit=👗,heure=⏰,hiver=⛄,hôtel=🏨,huile=🫒,hyène=🐾,igloo=🧊,image=🖼️,jaune=🟡,jouer=🎲,jouet=🧸,lacet=👟,laine=🧶,laser=🔦,laver=🧼,léger=🎈,lèvre=👄,libre=🕊️,ligne=📏,lilas=🌸,linge=🧺,
+liste=📋,litre=🥛,loupe=🔍,lundi=📆,lutin=🧝,maman=👩,mamie=👵,manga=📚,mardi=📆,marin=⚓,match=⚽,matin=🌅,météo=🌦️,mètre=📏,monde=🌍,morse=🦭,moule=🧁,musée=🏛️,nager=🏊,navet=🥕,neveu=👦,nièce=👧,noble=👑,
+nœud=🎀,odeur=👃,olive=🫒,ombre=👤,oncle=👨,ongle=💅,orgue=🎹,outil=🔧,ovale=🥚,paire=👟,palme=🌴,panne=🔧,patin=⛸️,patte=🐾,pause=⏸️,pêche=🍑,pelle=🏖️,pente=⛰️,perle=📿,petit=🐣,phare=🗼,pièce=🪙,piège=🪤,
+pince=🦀,piste=🎿,place=🏟️,plume=🪶,poème=📜,poète=✍️,poing=✊,point=⚫,pompe=⛽,poney=🐴,pouce=👍,prune=🍇,puits=🪣,purée=🥔,queue=🐕,radis=🥗,rayon=🌞,récré=🏫,règle=📏,repos=😌,rêver=💭,roche=🪨,roman=📚,
+ronde=💃,rouge=🔴,royal=👑,ruban=🎀,rubis=💎,ruche=🐝,rugby=🏉,sable=🏖️,sabot=🐴,sabre=🤺,salon=🛋️,salsa=💃,santé=💪,sauce=🥫,saule=🌳,score=🥇,seize=🔢,selle=🐎,semer=🌱,sirop=🍯,sœur=👧,soupe=🍲,sport=🏅,
+stade=🏟️,style=😎,table=🪑,talon=👠,tapis=🧞,tasse=☕,temps=⏳,texte=📄,toast=🍞,toile=🕸️,treize=🔢,trois=3️⃣,tronc=🪵,trône=👑,tuile=🏠,tuyau=🚿,union=🤝,usine=🏭,vague=🌊,valse=💃,verre=🥛,veste=🧥,vidéo=📹,
+vigne=🍇,vitre=🪟,vivre=💗,voile=⛵,volet=🪟,voler=🕊️,wagon=🚃,ballon=🎈,étoile=🌟,soleil=🌞,gâteau=🎂,bonbon=🍬,banane=🍌,citron=🍋,fraise=🍓,cerise=🍒,orange=🍊,ananas=🍍,tomate=🍅,oignon=🧅,patate=🥔,
+salade=🥗,burger=🍔,frites=🍟,cactus=🌵,tulipe=🌷,montre=⌚,cahier=📓,crayon=✏️,dessin=🖍️,souris=🐭,cochon=🐷,mouton=🐑,canard=🦆,tortue=🐢,requin=🦈,girafe=🦒,dragon=🐉,cheval=🐴,renard=🦊,fourmi=🐜,
+animal=🐾,maison=🏠,jardin=🏡,camion=🚚,bateau=⛵,violon=🎻,casque=🎧,bottes=👢,cadeau=🎁,bougie=🕯️,pirate=🏴‍☠️,sirène=🧜,volcan=🌋,désert=🏜️,espace=🌌,amitié=🤝,basket=🏀,tennis=🎾,manège=🎠,groupe=👯,
+public=👏,rythme=🥁,coucou=👋,cabane=🛖,miroir=🪞,prénom=📛,trésor=💰,acteur=🎭,action=🎬,agneau=🐑,alarme=🚨,amande=🌰,argent=💰,averse=🌧️,bagage=🧳,balcon=🪴,bambou=🎍,barque=🛶,bavard=🗣️,beauté=💄,
+berger=🐑,beurre=🧈,billet=🎫,biscuit=🍪,blague=😂,bonnet=🧶,bosse=🐪,bouche=👄,boucle=👂,bouton=🔘,brebis=🐑,brique=🧱,brosse=🪥,bureau=🗄️,caméra=🎥,canapé=🛋️,carnet=📒,castor=🦫,cercle=⭕,chaîne=⛓️,
+chaise=🪑,chance=🍀,cheveu=💇,chèvre=🐐,cigale=🦗,cinéma=🍿,cirque=🎪,ciseau=✂️,cloche=🔔,coffre=🧰,copain=👬,course=🏃,cousin=👦,défilé=🎉,départ=🏁,donner=🎁,dormir=😴,douche=🚿,éclair=⚡,enfant=🧒,envers=🙃,
+épaule=💪,éponge=🧽,équipe=🤝,étable=🐄,facile=👌,farine=🌾,faucon=🦅,festin=🍗,flaque=💧,flèche=🏹,flocon=❄️,foudre=⚡,garage=🚗,garçon=👦,gentil=😊,glaçon=🧊,goûter=🍪,grappe=🍇,grelot=🔔,griffe=🐾,grotte=🦇,
+joyeux=😄,jumeau=👯,jungle=🌴,kimono=👘,langue=👅,légume=🥦,lettre=✉️,lézard=🦎,limace=🐌,lionne=🦁,loutre=🦦,manger=🍽️,marché=🛒,marron=🌰,masque=🎭,minuit=🕛,minute=⏱️,moteur=⚙️,moulin=🌬️,mousse=🛁,
+muguet=🌿,muscle=💪,nature=🌿,navire=🚢,nombre=🔢,oiseau=🐦,orteil=🦶,ourson=🧸,paille=🥤,palais=🏰,panier=🧺,papier=📄,paquet=📦,parfum=🌸,parler=🗣️,peigne=💇,persil=🌿,pétale=🌸,phoque=🦭,pilote=👨‍✈️,
+plante=🌱,poésie=📜,poivre=🧂,police=🚓,poulet=🍗,poupée=🪆,puzzle=🧩,pyjama=😴,python=🐍,quatre=4️⃣,quille=🎳,racine=🌱,raisin=🍇,rapide=⚡,regard=👀,réveil=⏰,rideau=🎭,rigolo=🤣,rocher=🪨,saison=🍂,
+samedi=📆,saumon=🐟,sauter=🤸,savane=🦁,secret=🤫,sieste=😴,soirée=🌃,sommet=🏔️,source=💧,statue=🗽,talent=🌟,timbre=✉️,timide=😳,tiroir=🗄️,tisane=🍵,tonton=👨,toupie=🪀,trèfle=🍀,tresse=👧,tricot=🧶,
+triste=😢,trompe=🐘,truite=🐟,tunnel=🚇,valise=🧳,vapeur=♨️,ventre=😋,violet=🟣,virage=🛣️,visage=🙂,visite=🏛️,voisin=👋,volant=🏎️,voyage=🧳,yaourt=🥛,zigzag=⚡,chaton=🐱,chiot=🐶,hockey=🏒,rugir=🦁,
+musique=🎵,guitare=🎸,concert=🎤,chanson=🎶,refrain=🎶,danseur=🕺,baleine=🐋,dauphin=🐬,poisson=🐟,abeille=🐝,pieuvre=🐙,hamster=🐹,gorille=🦍,serpent=🐍,carotte=🥕,fromage=🧀,horloge=🕰️,foulard=🧣,
+diamant=💎,planète=🪐,sourire=😊,chapeau=🎩,manteau=🧥,piscine=🏊,voiture=🚗,pompier=🚒,facteur=📬,fantôme=👻,monstre=👾,parasol=⛱️,bouquet=💐,mélodie=🎼,camping=🏕️,vedette=⭐,costume=👗,château=🏰,
+affiche=🖼️,ampoule=💡,antenne=📡,armoire=🚪,arrivée=🏁,artiste=🎨,atelier=🛠️,automne=🍂,biberon=🍼,bonjour=👋,bonsoir=🌙,branche=🌿,brioche=🥐,cantine=🍽️,caramel=🍮,cascade=💦,célèbre=🌟,céréale=🥣,
+chameau=🐪,chanter=🎤,cigogne=🐦,collier=📿,colline=⛰️,colombe=🕊️,corbeau=🐦,couleur=🌈,courage=🦁,cuisine=🍳,curieux=🧐,dessert=🍰,docteur=🩺,écharpe=🧣,échelle=🪜,endroit=👍,épinard=🥬,famille=👨‍👩‍👧‍👦,
+fenêtre=🪟,feuille=🍃,février=📆,ficelle=🧵,flamme=🔥,gazelle=🦌,glisser=⛸️,grandir=🌱,grimper=🧗,guépard=🐆,hameçon=🎣,horizon=🌅,insecte=🐞,janvier=📆,juillet=📆,lecture=📖,lessive=🧺,lumière=💡,
+machine=⚙️,magique=🪄,maillot=👕,marelle=👣,marteau=🔨,message=💬,moineau=🐦,monnaie=🪙,octobre=🎃,oreille=👂,pêcheur=🎣,peluche=🧸,pinceau=🖌️,placard=🚪,potager=🥕,potiron=🎃,poulain=🐴,poussin=🐥,
+prairie=🌾,raconter=📖,recette=📖,rentrée=🎒,rigoler=😂,rivière=🏞️,rosier=🌹,sandale=👡,semaine=📆,sifflet=📣,silence=🤫,sommeil=😴,sucette=🍭,tambour=🥁,tartine=🍞,taureau=🐂,tempête=🌪️,théâtre=🎭,
+torrent=🏞️,tournoi=🏆,travail=💼,trousse=✏️,vanille=🍦,village=🏘️,vitesse=💨,vitrine=🛍️,voyager=🧳,framboise=🍓,papillon=🦋,éléphant=🐘,écureuil=🐿️,baguette=🥖,sandwich=🥪,chocolat=🍫,couronne=👑,
+surprise=🎁,football=⚽,tracteur=🚜,magicien=🎩,sorcière=🧙,escargot=🐌,crevette=🦐,araignée=🕷️,hérisson=🦔,pingouin=🐧,montagne=⛰️,aventure=🗺️,acrobate=🤸,chouette=🦉,peinture=🎨,princesse=👸,
+aiguille=🪡,assiette=🍽️,aquarium=🐠,autruche=🐦,bonhomme=⛄,brillant=✨,casserole=🍲,cavalier=🏇,champion=🏆,chaudron=🧪,chuchoter=🤫,colorier=🖍️,courrier=📬,déjeuner=🥪,dentiste=🦷,dessiner=✏️,
+dimanche=📆,escalier=🪜,fauteuil=🛋️,fontaine=⛲,gendarme=👮,haricot=🌱,histoire=📖,jongleur=🤹,limonade=🥤,marmotte=🐹,mercredi=📆,moutarde=🌭,musicien=🎻,novembre=📆,nénuphar=🐸,omelette=🍳,panthère=🐆,
+partager=🤝,patience=⏳,peintre=🎨,poubelle=🗑️,pyramide=🔺,raquette=🎾,réfléchir=🤔,souvenir=📸,tirelire=🐷,toboggan=🎢,tonnerre=⛈️,traîneau=🛷,trottoir=🚶,triangle=🔺,vaisseau=🚀,vendredi=📆,violette=🌸,
+croissant=🥐,kangourou=🦘,crocodile=🐊,perroquet=🦜,dinosaure=🦕,tournesol=🌻,parapluie=☂️,téléphone=📱,orchestre=🎼,saxophone=🎷,trompette=🎺,spectacle=🎭,ambulance=🚑,guirlande=🎄,ascenseur=🛗,
+boulanger=🥖,capitaine=⚓,chaussure=👟,chevalier=🛡️,confiture=🍓,courageux=🦁,embrasser=😘,escalader=🧗,étincelle=✨,invisible=👻,jardinier=🌻,mandarine=🍊,merveille=🌟,parachute=🪂,pâtissier=🧁,
+pissenlit=🌼,printemps=🌷,promenade=🚶,septembre=📆,spaghetti=🍝,tambourin=🥁,tournevis=🪛,champêtre=🌾,applaudir=👏,ici=📍,non=👎,gag=🤣,tôt=🌅,pop=🎈,été=☀️,solos=🎸,sagas=📚,elle=👧,
+bas,bel,boa,cru,mûr,net,pli,pou,pur,sec,sûr,âgé,ému,agir,aigu,aise,avis,bord,boue,bout,brun,bœuf,case,cave,cher,choc,clef,coin,coup,cuir,cuit,côté,demi,doré,fier,fond,frit,gens,goût,gras,
+hâte,hôte,joue,képi,laid,lame,lard,lime,mari,menu,moka,muet,oral,oser,pavé,pays,pire,poli,prêt,pâle,pâté,rail,rame,rare,ravi,rusé,râpé,rôle,rôti,sain,sale,salé,scie,sens,seul,sole,sort,tape,
+tort,têtu,veau,vexé,voie,voir,zébu,état,achat,agent,agile,aigle,animé,arête,assis,bande,barre,bazar,bidon,bocal,bonne,botte,botté,brûlé,bulbe,bâtir,bêler,bûche,cacao,cache,caché,cassé,cause,
+chips,chose,chute,chéri,chêne,chœur,citer,connu,coque,corne,coupé,cours,court,craie,creux,crier,croix,crête,dinde,doute,douze,durer,duvet,dégât,dîner,effet,engin,exact,extra,fagot,faute,
+façon,femme,fente,fermé,fiche,filer,filet,finir,fixer,fondu,forme,fossé,frais,franc,frein,frisé,fêter,galop,gamin,garde,geler,genre,glacé,gorge,grave,groin,gémir,haché,halte,homme,hotte,
+hutte,héros,index,jambe,jeter,jeune,juste,lance,large,larme,lever,leçon,lisse,lourd,luire,maire,malin,malle,marié,marée,matou,maçon,mener,merle,mille,mince,moyen,mulot,mèche,métal,nappe,
+natte,niche,noter,noyau,objet,obéir,ordre,ouest,pacha,palmé,passé,payer,peine,peint,perdu,peser,pique,pitié,plein,plier,poids,poilu,poser,poste,poêle,prier,proie,préau,pépin,quart,raide,
+ramer,rangé,rater,ravin,reste,rhume,riche,ronce,rosée,ruine,récit,sacré,saler,salir,salle,serré,short,signe,siège,sorte,souci,sourd,stand,sucré,suite,sujet,série,tache,taire,talus,tante,
+taper,tarif,taupe,tenir,tenue,tirer,tissu,titre,tiède,total,trait,utile,valet,vaste,verbe,vider,vieux,villa,vingt,vêtir,éclat,écrit,épais,épice,épine,étage,aboyer,absent,abîmer,accent,
+accord,adorer,adroit,affolé,agence,agiter,allumé,allure,amener,amuser,ancien,anneau,anorak,armure,auteur,avaler,avance,avenue,babine,bandit,banque,barrer,bassin,besoin,boiter,bondir,bouder,
+bouger,boxeur,briser,brûler,buffet,bélier,bêtise,cabine,cacher,calcul,calmer,camper,canari,carafe,carton,casser,centre,cesser,chacal,chalet,chemin,chipie,classe,client,coller,colère,commun,
+compte,copier,coquet,coquin,couche,coudre,couler,couper,couple,courir,coûter,croire,cruche,crépon,cuivre,danger,danser,dictée,dindon,disque,domino,droite,défaut,désolé,détail,effort,emploi,
+enfuir,ennuyé,entier,entrer,entrée,erreur,esprit,espèce,examen,excuse,faible,faisan,façade,fendre,fermer,feutre,fidèle,figure,fièvre,flacon,fleuve,fondre,forain,former,fâcher,féroce,gagner,
+garder,gauche,goujon,goutte,graine,gramme,grange,grille,grillé,grippe,guider,guidon,guérir,génial,habile,hasard,humain,humeur,humide,hurler,hélice,imiter,impoli,intrus,invité,ivoire,jaloux,
+jambon,joueur,jument,laitue,lancer,lavabo,laveur,levure,livrer,lièvre,lustre,lycéen,lâcher,lécher,madame,maille,mairie,malade,manche,marche,marier,marine,marque,maître,menthe,mentir,menton,
+mesure,mettre,meuble,mignon,milieu,mimosa,modèle,moitié,moment,monter,mordre,motard,mouche,museau,mâcher,ménage,mérite,métier,nageur,narine,naître,neiger,nommer,normal,numéro,occupé,office,
+offrir,ouvert,ouvrir,pantin,pareil,parent,parole,partie,partir,passer,pauvre,paysan,pelage,pendre,penser,pensée,perdre,peuple,phrase,pigeon,pincer,pinson,pioche,piquer,piqûre,piéton,placer,
+plaine,plaire,plaque,plâtre,pointe,pointu,porter,postal,poteau,poudre,pousse,pressé,prince,proche,pronom,propre,précis,prêter,pêcher,quinze,raison,ramper,ranger,rature,rayure,relier,relire,
+rempli,remuer,remède,rendre,rester,retard,retour,revoir,rivage,romain,ronger,roseau,rougir,rouler,râteau,région,réunir,réussi,sachet,saisir,saluer,sauver,savant,savoir,second,sentir,serrer,
+servir,signal,simple,situer,solide,sombre,songer,sonner,sortie,sortir,soupir,souple,square,succès,suivre,séance,sécher,séjour,sévère,taille,taquin,tendre,tenter,ticket,tomber,touffe,touffu,
+tracer,trappe,troupe,trouvé,têtard,vallée,valoir,vanité,veille,vendre,verbal,verger,verser,viande,vilain,vipère,vivant,voleur,vérité,écorce,écoute,écrier,écrire,écurie,élever,énorme,époque,
+étaler,étirer,étoffe,étonné,étroit,éviter,abricot,abriter,acheter,admirer,adopter,adresse,affaire,affreux,aimable,ajouter,aligner,aliment,allumer,amusant,anglais,annonce,appeler,appuyer,
+appétit,arbitre,ardoise,arriver,arrière,arroser,arrêter,article,asseoir,assurer,attirer,autobus,autocar,avancer,aveugle,baigner,baisser,balance,balayer,barrage,belette,berceau,bigoudi,
+bizarre,blouson,boisson,bonheur,bouchon,bouleau,brigand,briller,brosser,brouter,bruyant,buisson,bâiller,caillou,capable,caresse,carreau,caverne,cerceau,certain,chagrin,chaleur,chambre,
+changer,charbon,charger,chariot,chasser,chemise,chiffon,chiffre,chignon,chinois,choisir,chorale,claquer,classer,clocher,coiffer,colonie,colonne,complet,compote,compter,compère,conseil,
+content,coucher,couloir,courant,coureur,coussin,couvert,couvrir,crainte,crapaud,craquer,cravate,creuser,croiser,croquer,croquis,culotte,demande,demeure,dernier,dessous,devenir,deviner,
+diriger,dispute,dizaine,dommage,drapeau,dresser,décider,décorer,découpe,décrire,déguisé,déplier,déposer,désirer,dévorer,dînette,effacer,effrayé,emmener,employé,endormi,enfiler,enlever,
+ennuyer,enquête,envoler,envoyer,espérer,essayer,essence,essuyer,estomac,excuser,exemple,exister,exploit,fatigué,femelle,fenouil,fermier,figurer,fleurir,flotter,formule,fortune,fragile,
+freiner,frotter,furieux,féminin,gagnant,galette,galoper,gardien,gobelet,gonfler,gratter,grenier,grillon,grimace,grogner,grognon,gronder,grossir,gruyère,guetter,guichet,guignol,général,
+habiter,hauteur,heureux,honneur,honteux,hésiter,hôpital,immense,inquiet,instant,inutile,inviter,italien,jaillir,journal,journée,jumelle,laisser,langage,liberté,liquide,loterie,luisant,
+lunette,légende,léopard,magasin,maladie,manière,manquer,marcher,marmite,marquer,marquis,matelas,matelot,matinée,matière,mauvais,menteur,mesurer,meunier,miauler,microbe,millier,million,
+miracle,moderne,montrer,morceau,moucher,mouette,mouillé,murmure,mystère,méchant,médecin,mélange,mémoire,mésange,naturel,navette,nominal,nouille,nourrir,nouveau,nuageux,négatif,obtenir,
+occuper,oublier,ouvrier,panneau,parfait,parking,passage,passant,paysage,peindre,pelouse,pencher,pendule,percher,peureux,picorer,piquant,plafond,plaisir,planche,planter,platane,plateau,
+pleurer,plonger,pluriel,poignée,poireau,poirier,pommade,pommier,portail,pousser,premier,prendre,presser,produit,profond,prudent,pruneau,préféré,présent,prévoir,qualité,quitter,ramener,
+reculer,refuser,relever,remplir,rentrer,reposer,repérer,retenir,retirer,revenir,ricaner,risquer,robinet,romarin,ronfler,rouille,rouleau,routier,royaume,réalité,réciter,régaler,réparer,
+réponse,répéter,réserve,réussir,salière,sardine,sauvage,seconde,secouer,secours,sembler,sentier,service,siffler,sixième,soigner,sorcier,souffle,soulier,sourcil,spatial,spécial,station,
+suffire,suivant,superbe,surface,surpris,syllabe,séparer,sérieux,tableau,tablier,tailler,terrain,terrier,toucher,tourner,tousser,tranche,trapèze,traîner,tremper,trotter,trouver,vacance,
+veiller,velours,vendeur,virgule,visiter,voyelle,écaille,écarter,éclater,écolier,écouter,écraser,écuelle,édredon,élancer,élément,énerver,épicier,épingle,épisode,épreuve,étagère,étendre,
+étonner,étourdi,étrange,accepter,accident,accorder,accourir,activité,addition,adjectif,adresser,affirmer,agréable,allonger,alphabet,annoncer,appareil,apporter,approche,arlequin,arracher,
+arranger,arrosage,arrosoir,artifice,assister,associer,attacher,attendre,attraper,aviateur,aviation,balancer,barrière,bataille,bestiole,biscotte,bouillir,bouillon,bourgeon,boutique,bracelet,
+bretelle,bâtiment,bûcheron,cachette,cafetier,camarade,campagne,carapace,caravane,caresser,carnaval,carrosse,cartable,ceinture,cerisier,chandail,chanteur,chaperon,chapitre,charmant,chauffer,
+chausson,cheminée,chenille,chercher,cheville,circuler,clinique,coiffeur,coiffure,colorant,comparer,composer,comptine,concours,conduire,conserve,consoler,consonne,contenir,convenir,coquille,
+corriger,cueillir,cultiver,cycliste,demander,dentelle,deuxième,dialogue,discuter,disputer,distance,document,domicile,dompteur,douillet,douzaine,déborder,décembre,déchirer,déclarer,décoller,
+découper,défendre,déguiser,délivrer,démarrer,dépasser,déplacer,dépêcher,déranger,désigner,désordre,détacher,détester,effrayer,empereur,employer,emporter,empêcher,encadrer,endormir,enfermer,
+enfoncer,ennuyeux,enrouler,entendre,entourer,escabeau,esquimau,exagérer,examiner,exclamer,exercice,exprimer,fatiguer,faufiler,fillette,fouiller,fourrure,franchir,français,gourmand,grillage,
+géranium,habiller,habitant,habitude,hanneton,horrible,illustré,imaginer,immeuble,immobile,importer,incendie,indiquer,inventer,jacinthe,japonais,jeunesse,kermesse,lanterne,lentille,lionceau,
+lointain,longueur,magazine,mandarin,marchand,masculin,matériau,matériel,meilleur,mensonge,monsieur,mouchoir,mouiller,muraille,murmurer,mâchoire,médaille,mélanger,nageoire,natation,national,
+nettoyer,noisette,nombreux,observer,occasion,ordonner,oreiller,ouistiti,pancarte,pantalon,paquebot,paraître,parcours,parisien,parvenir,passager,pastille,patapouf,personne,plaindre,plancher,
+pleuvoir,plombier,plongeon,policier,polisson,porcelet,portière,portrait,possible,posséder,pratique,priorité,problème,prochain,produire,profiter,promener,promesse,proposer,protéger,prudence,
+précieux,préciser,préférer,préparer,prévenir,puissant,pénétrer,quantité,quartier,quatorze,question,ralentir,ramasser,rappeler,rassurer,recevoir,recopier,refermer,regarder,remarque,remettre,
+remonter,repartir,repasser,replacer,respirer,ridicule,roulette,roulotte,ruisseau,réaction,réaliser,répondre,réserver,résultat,révision,saladier,sanglier,saucisse,seigneur,solution,sonnerie,
+sonnette,soucoupe,souffler,souffrir,soulever,soupirer,sécurité,tabouret,taquiner,terminer,terrible,toilette,tourisme,trembler,tricoter,troupeau,uniforme,utiliser,vignette,vinaigre,visiteur,
+vitamine,voyageur,véhicule,vérifier,vêtement,échanger,échapper,éclairer,éclatant,écriture,éloigner,émission,épicerie,éteindre,étonnant,éveiller,éventail,abandonné,accordéon,acrobatie,
+alligator,allumette,américain,animation,attention,autoroute,baignoire,bienvenue,boulevard,bouteille,brindille,cacahuète,camembert,caractère,carrelage,casquette,catalogue,cauchemar,chapiteau,
+charrette,chauffeur,chaumière,chevreuil,châtaigne,cinquante,clairière,cochonnet,compagnie,compagnon,concierge,concombre,condition,contraire,corbeille,cornichon,couturier,couvercle,cuillerée,
+cuisinier,curiosité,dangereux,devinette,difficile,différent,directeur,direction,délicieux,emballage,enveloppe,essoufflé,excellent,extrémité,extérieur,fermeture,feuillage,fleuriste,friandise,
+garçonnet,gouttière,grincheux,groseille,hurlement,important,imprudent,infinitif,infirmier,intérieur,inventeur,invention,jonquille,kilomètre,lendemain,louveteau,majuscule,maladroit,minuscule,
+moucheron,moustache,moustique,mouvement,mécanique,mécontent,ménagerie,naissance,opération,oubliette,paillette,pansement,pantoufle,paresseux,participe,pharmacie,pirouette,plastique,plusieurs,
+poussière,principal,programme,provision,président,publicité,quatrième,recherche,rencontre,rossignol,réveillon,satisfait,saucisson,semblable,serviette,serviteur,signature,singulier,souriceau,
+splendide,stupéfait,troisième,vaisselle,vieillard,véritable,élastique,équilibre,étiquette,événement`,
+  2: `duo=👯,fan=🙌,yak=🐂,écu=🛡️,kit=🧰,gym=🤸,yoga=🧘,jazz=🎷,sofa=🛋️,néon=🌃,clap=🎬,gong=🔔,jury=👩‍⚖️,kart=🏎️,logo=🎨,lyre=🎵,mage=🧙,mime=🎭,puma=🐆,ring=🥊,soda=🥤,tata=👩,tipi=⛺,tuba=🎺,tutu=🩰,jade=💚,papi=👴,
+idole=🌟,banjo=🪕,cobra=🐍,écrin=💍,furet=🐾,joyau=💎,opale=💎,orque=🐋,samba=💃,skate=🛹,snack=🍿,tango=💃,totem=🗿,yacht=🛥️,zeste=🍋,lotus=🌸,cookie=🍪,comète=☄️,serres=🦅,avocat=🥑,aurore=🌅,avenir=🔮,
+balade=🚶,bolide=🏎️,bronze=🥉,charme=✨,copine=👭,doudou=🧸,énigme=❓,érable=🍁,gaufre=🧇,humour=😂,iguane=🦎,jaguar=🐆,malice=😏,mangue=🥭,manoir=🏰,méduse=🐙,narval=🐋,nougat=🍬,otarie=🦭,parade=🎉,
+piment=🌶️,podium=🏆,potion=🧪,reflet=🪞,safari=🦒,sorbet=🍧,torche=🔦,toucan=🦜,volley=🏐,fusion=✨,karaté=🥋,ourlet=🧵,licorne=🦄,brocoli=🥦,popcorn=🍿,baskets=👟,galaxie=🌌,vampire=🧛,flamant=🦩,karaoké=🎤,
+paroles=📝,beignet=🍩,caribou=🦌,cerveau=🧠,clavier=⌨️,colibri=🐦,fossile=🦴,luciole=✨,origami=🦢,palmier=🌴,pancake=🥞,pélican=🐦,plongée=🤿,quartz=💎,sablier=⏳,science=🔬,théière=🫖,univers=🌌,cousine=👧,
+coquine=😏,rigolote=🤣,pastèque=🍉,lunettes=👓,vacances=🏖️,boussole=🧭,batterie=🥁,calendrier=📆,cuillère=🥄,danseuse=💃,explorer=🧭,jumelles=🔭,marathon=🏃,mosaïque=🎨,myrtille=🫐,orchidée=🌸,perruche=🦜,
+pianiste=🎹,plongeur=🤿,scarabée=🪲,sculpture=🗿,spirale=🌀,sucrerie=🍭,tablette=📱,tourtereau=🕊️,tremplin=🤸,tropical=🌴,victoire=🏆,télescope=🔭,arc-en-ciel=🌈,aquarelle=🎨,détective=🕵️,fabuleux=🌟,
+funambule=🎪,harmonica=🎶,libellule=🌿,maîtresse=👩‍🏫,mélodieux=🎵,multicolore=🌈,musaraigne=🐭,passeport=🛂,pistache=🍨,vertigineux=🎢,grenouille=🐸,coccinelle=🐞,champignon=🍄,télévision=📺,
+ordinateur=💻,projecteur=🔦,paillettes=✨,astronaute=👩‍🚀,microscope=🔬,crépuscule=🌆,abracadabra=🪄,balançoire=🌳,bicyclette=🚲,brouillard=🌫️,chaussette=🧦,citrouille=🎃,clémentine=🍊,coquelicot=🌺,
+coquillage=🐚,couverture=🛏️,dentifrice=🪥,dromadaire=🐪,extraordinaire=🌟,gymnastique=🤸,hirondelle=🐦,instrument=🎻,labyrinthe=🌀,locomotive=🚂,maquillage=💄,marguerite=🌼,mousquetaire=🤺,
+pamplemousse=🍊,porcelaine=🍽️,professeur=👩‍🏫,ratatouille=🍆,récréation=🏫,sauterelle=🦗,supermarché=🛒,tartelette=🥧,thermomètre=🌡️,tourbillon=🌪️,trapéziste=🎪,vétérinaire=🐶,explorateur=🧭,
+déguisement=🎭,imagination=💭,boulangerie=🥖,réfrigérateur=🧊,applaudissement=👏,hippopotame=🦛,gourmandise=🍭,trottinette=🛴,hélicoptère=🚁,marionnette=🎭,bibliothèque=📚,photographie=📸,
+anniversaire=🎂,montgolfière=🎈,grand huit=🎢,sac à dos=🎒,feu de camp=🏕️,petit pois=🟢,robe de bal=👗,bonne nuit=🌙,grand-mère=👵,grand-père=👴,
+ail,art,axe,gré,las,nul,pan,tic,usé,acte,aimé,amer,aval,azur,aîné,baie,base,cric,crin,dodu,doué,déçu,fané,file,fini,fixe,foie,futé,geai,gelé,gêné,gîte,houx,jars,juge,lave,levé,lien,loir,
+mémé,nerf,pose,pépé,rayé,rein,ride,rude,réel,thym,trot,tôle,velu,vote,vêtu,écho,égal,accès,acier,actif,agité,ahuri,amont,appui,arche,avare,banal,barbu,baron,berge,bilan,bonté,borne,bossu,
+bouée,bride,brisé,brodé,béton,canal,cargo,carpe,casse,comte,congé,copie,crâne,câble,degré,dense,digne,digue,durée,débat,dépit,envoi,fauve,ferré,flanc,foncé,foyer,frigo,fuite,fâché,garni,
+gelée,gerbe,gosse,guise,guéri,génie,hardi,héron,hêtre,idéal,inouï,issue,lande,latin,lieue,local,logis,louve,lueur,lutte,lycée,manie,marge,masse,mauve,meule,minou,motif,mufle,natal,nuque,
+oasis,offre,ortie,outre,paroi,paume,perte,plant,pleur,privé,quête,rampe,revue,récif,satin,serre,seuil,sigle,somme,songe,sueur,suivi,teint,tendu,thème,tiret,tison,tonne,toque,tordu,torse,
+tribu,troué,truie,tâche,unité,usage,varié,veine,vente,volée,voyou,voûte,écart,échec,écume,égaré,épave,époux,étude,éveil,évier,œuvre,accusé,actuel,affamé,alerte,amende,amical,annuel,apeuré,
+ardent,ardeur,argile,aspect,assuré,astuce,audace,avoine,aérien,bleuet,blouse,bouclé,boueux,boulet,bourse,braise,brasse,breton,broche,buffle,bétail,cachet,cadran,canton,cendre,change,charge,
+chargé,chauve,chevet,chrono,chèque,ciment,clarté,climat,coloré,comble,comité,compas,confus,convoi,corail,cordon,courbe,crochu,croûte,destin,direct,divers,docile,donjon,double,débris,déchet,
+décidé,défini,délice,dérivé,détour,effacé,effaré,effroi,enclos,espion,espoir,exposé,exquis,fameux,faveur,favori,fiancé,fierté,figuré,fleuri,flotte,fourré,fracas,frange,fureur,gaieté,gloire,
+gonflé,gorgée,gosier,goupil,habité,hameau,hanche,hangar,hareng,harpon,hoquet,hublot,huître,indice,infini,joujou,levant,limite,lisier,loisir,louche,maigre,majeur,manque,manuel,marais,menace,
+miette,mobile,montée,musclé,niveau,nomade,notice,obligé,obscur,opposé,orangé,palier,passif,patron,perche,permis,perron,pesant,piquet,plissé,pompon,portée,potage,poumon,poutre,presse,preuve,
+prière,projet,propos,radeau,rafale,rameau,rangée,rapace,rauque,rebord,recoin,record,refuge,regret,relais,relevé,relief,remise,repère,risque,ruelle,rumeur,récent,réduit,répété,réseau,résumé,
+rêveur,saleté,salive,schéma,siècle,skieur,slogan,soigné,sonore,souche,souper,soyeux,surnom,taillé,tapage,teinte,tirage,toison,tombée,touche,toutou,trajet,trempé,trente,triple,trombe,témoin,
+unique,urgent,vaccin,valeur,vallon,vernis,verrou,vision,volume,voyant,écarté,écrasé,énervé,épuisé,éteint,étoilé,œillet,absence,accueil,adhésif,adverbe,allongé,amateur,ancêtre,antique,
+anémone,arbuste,argenté,arrondi,artisan,athlète,attaché,attente,auberge,baraque,barreau,bassine,battant,besogne,bifteck,blanche,bordure,bouchée,brassée,brousse,brusque,bruyère,brûlant,
+bégonia,cabinet,campeur,caniche,caprice,caserne,centime,central,chamois,charade,circuit,clameur,cloison,clôture,coffret,collant,collège,comique,commode,commune,comédie,confort,contact,
+contrat,copieux,cordage,correct,corrigé,cortège,couette,coutume,couture,cratère,cristal,crochet,cuisson,culture,céleste,dignité,discret,dixième,domaine,dormant,dormeur,dossier,douceur,
+douleur,déchiré,délicat,dépense,détente,enfance,entouré,estrade,extrait,extrême,falaise,fanfare,fatigue,fougère,fourche,frayeur,frileux,frisson,frégate,galerie,galopin,gaulois,glacial,
+glacier,gouache,gouffre,goéland,graisse,gratuit,gravier,gravité,habillé,haleine,honnête,horaire,iceberg,inconnu,indigné,indiqué,initial,intense,intérêt,justice,lanière,largeur,lavande,
+lecteur,lenteur,liaison,limpide,lisible,logique,lucarne,lunaire,majesté,manchot,mariage,matinal,maximum,metteur,minimal,minimum,minéral,mission,mistral,modeste,moisson,mondial,montage,
+monture,moqueur,moyenne,musical,médical,méfiant,mélangé,ménager,méthode,nerveux,oranger,orgueil,origine,ouragan,ouvrage,oxygène,panache,panique,paradis,parfumé,parquet,passion,patient,
+peloton,perdrix,perçant,pirogue,plainte,plumage,poignet,polaire,portant,porteur,progrès,proposé,protégé,préfixe,pénible,péniche,période,pétrole,radical,radieux,recueil,relatif,rempart,
+reprise,reptile,respect,ressort,revient,rigueur,robuste,rocheux,rongeur,roulant,récolte,réunion,révolte,sagesse,sanglot,semelle,serrure,servant,sillage,société,solaire,sottise,souhait,
+spatule,sportif,strophe,stupeur,suffixe,support,suprême,sursaut,suspect,symbole,système,taillis,tanière,terreau,terrien,terrine,tilleul,toiture,tondeur,tonneau,torchon,tournée,traître,
+urgence,utilisé,vacarme,variété,vautour,veillée,verdure,verglas,vertige,visible,voilier,volonté,végétal,western,échange,éclairé,éditeur,édition,égoïste,élevage,éloigné,élégant,émotion,
+énergie,épineux,étalage,étendue,éternel,évasion,évident,abondant,académie,africain,alentour,allemand,alouette,altitude,amoureux,angoisse,anguille,annuaire,antilope,apprenti,argument,
+attelage,attentif,attitude,attribut,autorité,avantage,aéroport,baignade,banlieue,banquise,bergerie,blaireau,bouillie,boulette,brouette,bulletin,cachalot,caissier,caméléon,candidat,capacité,
+capitale,capuchon,carrière,cassette,centaine,chantier,chaussée,chevreau,chimique,cocorico,collègue,commande,commerce,complexe,comprimé,comptoir,comédien,conduite,confetti,conjugué,conquête,
+consigne,contexte,contrôle,corsaire,couchant,coulisse,craintif,crinière,croquant,création,créature,descente,diamètre,discours,distrait,duchesse,décharge,décision,démarche,efficace,enchanté,
+enfantin,escalade,espagnol,européen,familial,familier,fatigant,festival,fonction,fourneau,fruitier,fréquent,gaillard,glissade,glissant,gracieux,grandeur,grosseur,grossier,guerrier,généreux,
+habileté,habituel,homonyme,huissier,humidité,hésitant,identité,illusion,incident,indirect,individu,indéfini,initiale,innocent,insolent,insolite,instinct,italique,jaunâtre,jugement,location,
+logement,lumineux,mammouth,manquant,manœuvre,maquette,maritime,marraine,martinet,maternel,milliard,moelleux,moniteur,monument,médecine,méfiance,naufrage,naufragé,nautique,nocturne,nourrice,
+nouvelle,négation,objectif,obstacle,officiel,officier,oisillon,original,paisible,passoire,patineur,paupière,pavillon,perchoir,perplexe,perruque,peuplier,physique,poitrail,position,poulette,
+poétique,pression,principe,propreté,proverbe,présence,pâturage,quarante,ramoneur,rapidité,reproche,retraite,revanche,richesse,rondelle,rousseur,rubrique,réfléchi,régional,régulier,réplique,
+réussite,scolaire,secousse,sensible,septième,soixante,solennel,solidité,solitude,sommaire,souriant,synonyme,séquence,tailleur,tenaille,terrasse,touriste,tournage,tournant,trappeur,triomphe,
+trombone,télévisé,vagabond,verdâtre,vertical,volaille,économie,écrivain,élection,épervier,épithète,équipage,éruption,étranger,étudiant,évidence,aboiement,actualité,admirable,affection,
+agitation,alpiniste,aluminium,antérieur,apparence,aquatique,artichaut,ascension,assemblée,assistant,assurance,audacieux,avalanche,banquette,baromètre,battement,bavardage,betterave,blancheur,
+bouillant,branchage,brouillon,campement,carnivore,carrefour,catégorie,chandelle,chaudière,chauffage,chevelure,chimpanzé,cinquième,clochette,compliqué,confiance,confusion,continent,contracté,
+couleuvre,courtisan,croisière,cérémonie,diligence,dimension,décoratif,découragé,découvert,défenseur,définitif,effrayant,empreinte,entretien,essentiel,exception,excursion,existence,explosion,
+fabricant,fantaisie,ferraille,forestier,formation,fraîcheur,frontière,garagiste,garnement,girouette,grammaire,guillemet,identique,imparfait,impatient,impératif,inattendu,incapable,indicatif,
+industrie,inférieur,ingénieur,intention,intéressé,jardinage,lancement,librairie,mammifère,menuisier,miniature,ministère,municipal,narrateur,nettoyage,noisetier,obscurité,obéissant,olympique,
+ordinaire,organisme,ouverture,palissade,pardessus,patinoire,permanent,personnel,phénomène,pointillé,politesse,politique,pollution,populaire,possessif,poursuite,promeneur,propriété,provençal,
+proximité,précision,précédent,puissance,quinzaine,quotidien,radiateur,randonnée,rangement,ravissant,rectangle,reportage,ressource,règlement,réception,récipient,rédacteur,rédaction,réduction,
+réflexion,référence,réservoir,résistant,satellite,sauvetage,savoureux,sensation,sentiment,situation,solitaire,souplesse,squelette,suffisant,supérieur,technique,tendresse,tentative,terrestre,
+tradition,transport,traversée,tremblant,trentaine,tricolore,tristesse,ustensile,vainqueur,vestiaire,vingtaine,éclairage,écrevisse,éducation,épaisseur,épouvanté,évolution,accessoire,
+admiration,adversaire,affectueux,affirmatif,apparition,artificiel,aspirateur,assistance,atmosphère,attraction,aubergiste,automobile,auxiliaire,blanquette,bouillotte,caoutchouc,capricieux,
+carnassier,centimètre,certificat,changement,chargement,claquement,clarinette,classement,collection,collerette,comestible,commandant,commerçant,commission,compliment,complément,conclusion,
+concurrent,conducteur,conférence,conjonctif,conscience,contrôleur,convenable,cordonnier,correction,cosmonaute,craquement,cueillette,demoiselle,diabolique,difficulté,différence,discussion,
+domestique,dramatique,déclaratif,décoration,découverte,définition,efficacité,embarrassé,encombrant,ensoleillé,entreprise,escampette,exclamatif,exposition,expression,expédition,expérience,
+feuilleton,formidable,forteresse,fourchette,gouvernail,grincement,grognement,grondement,génération,géographie,habitation,historique,hollandais,horizontal,hésitation,imaginaire,impatience,
+importance,impossible,impression,imprimerie,incroyable,indication,individuel,ingrédient,inondation,inquiétant,inquiétude,inspecteur,invariable,invitation,irrégulier,itinéraire,kilogramme,
+magnifique,majestueux,malheureux,marronnier,monstrueux,mystérieux,mécanicien,méchanceté,médicament,métallique,navigateur,navigation,nourriture,nécessaire,occupation,opposition,ordonnance,
+paragraphe,parenthèse,passerelle,permanence,permission,personnage,pharmacien,phonétique,plantation,population,poulailler,prisonnier,prodigieux,production,profession,profondeur,pronominal,
+protection,précaution,préférence,pâquerette,pâtisserie,quelconque,redoutable,remplaçant,restaurant,rhinocéros,ronflement,récompense,réparation,réputation,répétition,résistance,révolution,
+secrétaire,shampooing,sifflement,silencieux,silhouette,souterrain,spectateur,subjonctif,subordonné,surprenant,tapisserie,technicien,terrifiant,territoire,thermostat,traitement,tranquille,
+trouvaille,télégramme,témoignage,villageois,végétation,économique,électrique,équipement,équitation,équivalent,étincelant,étonnement,abréviation,affirmation,agriculteur,alimentaire,
+appartement,application,appétissant,association,automatique,broussaille,cambrioleur,camionnette,catastrophe,charcuterie,chronomètre,châtaignier,circonflexe,circulation,combinaison,
+commissaire,comparaison,composition,compétition,confortable,congélateur,conjonction,conjugaison,conséquence,coïncidence,description,dessinateur,destination,disparition,disposition,
+distraction,déclaration,département,déplacement,déroulement,désagréable,déterminant,embarcation,emplacement,exclamation,explication,exploration,fabrication,fantastique,gendarmerie,
+gentilhomme,gentillesse,gigantesque,gouttelette,gémissement,imperméable,indifférent,indépendant,information,inscription,instituteur,instruction,intelligent,intéressant,journaliste,
+laboratoire,maisonnette,marchandise,merveilleux,monseigneur,mésaventure,nationalité,obligatoire,observation,orgueilleux,orthographe,particulier,passionnant,photographe,pneumatique,
+poissonnier,ponctuation,possibilité,poursuivant,proposition,préhistoire,préparation,préposition,raisonnable,remarquable,respiration,responsable,rugissement,réalisateur,réalisation,
+réservation,soulagement,spécialiste,subordonnée,surveillant,sympathique,température,terminaison,tourterelle,transparent,travailleur,tremblement,utilisation,vocabulaire,égratignure,
+électricien,électricité,élémentaire,alimentation,alphabétique,atterrissage,augmentation,autorisation,circonstance,commandement,commencement,compartiment,comportement,conditionnel,
+connaissance,considérable,construction,consultation,conversation,coordination,dictionnaire,documentaire,démonstratif,enchantement,enthousiasme,entraînement,exceptionnel,illustration,
+incandescent,inconvénient,installation,intelligence,interdiction,interminable,interrogatif,mademoiselle,magnétophone,mathématique,organisation,plaisanterie,portefeuille,prolongement,
+propriétaire,présentateur,présentation,publicitaire,qualificatif,ressemblance,satisfaction,scientifique,traditionnel,tranquillité,téléphonique,téléphérique,électronique,épouvantable,
+automobiliste,communication,compréhension,correspondant,développement,embouteillage,improvisation,indispensable,insupportable,international,interrogation,manifestation,particularité,
+prononciation,préhistorique,rectangulaire,renseignement,signification,établissement`,
+  3: `coloriage=🖍️,catamaran=⛵,courgette=🥒,diplodocus=🦕,serpentin=🎊,xylophone=🎶,microphone=🎤,infirmière=🩺,parfumerie=🌸,ribambelle=👧,trampoline=🤸,troubadour=🪕,ventriloque=🎭,saperlipopette=😮,
+kaléidoscope=🔮,télécommande=📺,émerveillement=🤩,chorégraphie=💃,constellation=✨,feu d’artifice=🎆,barbe à papa=🍭,coup de cœur=💘,patin à glace=⛸️,pain d’épices=🍪,pomme d’amour=🍎,album photo=📸,
+bulle de savon=🧼,cache-cache=🙈,ver luisant=✨,boule de neige=⛄,clair de lune=🌙,étoile de mer=⭐,pomme de pin=🌲,poisson rouge=🐠,nœud papillon=🎀,saute-mouton=🐑,porte-bonheur=🍀,chauve-souris=🦇,
+cerf-volant=🪁,pique-nique=🧺,crème glacée=🍦,jour de fête=🎉,rayon de soleil=🌞,étoile filante=🌠,casse-noisette=🌰,rouge-gorge=🐦,
+mœurs,abonné,abrité,abrupt,abrégé,absolu,acacia,achevé,agenda,aimant,ajouté,ajusté,alerté,aligné,alpage,amadou,amarre,ambigu,amidon,amiral,aplomb,appelé,apprêt,appuyé,arceau,archer,archet,
+arrêté,artère,assise,aumône,auvent,avancé,avarie,aviron,baisse,balise,ballet,ballot,bambin,baobab,baquet,basque,battue,bleuté,blotti,bobine,borgne,bouché,boudin,boulon,boulot,bourre,branle,
+brevet,bronzé,brèche,budget,buvard,bâbord,bûcher,cafard,caille,canine,casier,cassis,caveau,caviar,cavité,caïman,cendré,changé,charnu,chaume,chenil,chiche,chimie,chétif,cintre,cirage,classé,
+cliché,cobaye,coiffe,coiffé,collet,confit,conque,copeau,cordée,cornet,corset,corvée,coteau,coulis,coulée,courbé,crampe,criant,criard,crique,crèche,crédit,cécité,céleri,côtier,damier,danois,
+denier,denrée,devise,disant,dispos,diurne,divisé,dollar,donnée,dorsal,douane,doublé,druide,déclic,décoré,décrit,dédain,déesse,défait,dégagé,dégoût,délire,déluge,démodé,dépité,dépose,député,
+dérive,dérobé,désiré,empire,entêté,envoyé,errant,escale,essaim,estime,expert,faille,feutré,filant,filtre,finale,fondue,format,formel,fouine,foulée,friand,friche,frimas,fripon,fronde,furtif,
+fuseau,futaie,futile,fuyard,féerie,gadget,galant,gazeux,gendre,glaise,glisse,gluant,goulot,gousse,gradin,gradué,granit,grogne,gênant,homard,houppe,housse,humble,hébété,indigo,inondé,intact,
+inégal,ironie,irréel,jargon,jarret,jasmin,jockey,jovial,junior,juteux,labeur,labour,laiton,landau,larcin,lavage,lavoir,leurre,levain,levier,libéré,lierre,limité,livret,livrée,loquet,machin,
+mandat,manqué,maquis,marbre,marqué,martre,masqué,masure,mazout,mental,mineur,mirage,module,modéré,moelle,mollet,morale,moufle,muséum,mélèze,nation,nectar,nichée,nigaud,noirci,notion,noueux,
+nourri,nuance,odorat,ondulé,opaque,orbite,organe,osseux,oublié,oursin,parage,parure,pastel,patrie,payant,penché,pensif,persan,peuplé,phénix,pilier,pincée,pistil,piston,piteux,planté,pliage,
+pliant,poigne,pollen,porche,potier,poulie,poussé,profil,profit,promis,prompt,préfet,pureté,pylône,pâteux,pâture,rageur,ragoût,rallye,ramage,ramure,rappel,ration,ravage,rebond,remous,rentré,
+renvoi,retenu,revenu,revers,rigide,rigole,roulis,rythmé,réjoui,réputé,résine,safran,sagaie,saveur,sciure,script,seiche,seigle,serein,sillon,sketch,social,soufre,sphère,stable,steppe,strict,
+studio,stylet,stéréo,subtil,sultan,sureau,survie,séparé,sésame,sûreté,tardif,taudis,temple,tenace,tenant,tertre,tireur,touché,toupet,tourné,tracas,traite,traité,traîne,treuil,truffe,turban,
+tuteur,ultime,usager,vaincu,valide,venant,veston,vielle,visuel,vivace,vorace,vrille,zénith,ébloui,échine,écluse,écueil,écuyer,élancé,élixir,énoncé,éperdu,éperon,épicéa,épopée,équipé,établi,
+étalon,étendu,étoupe,étudié,abandon,abdomen,absorbé,absurde,acharné,adjoint,adoptif,adverse,adéquat,affairé,agaçant,agilité,aileron,aisance,alterné,amaigri,analyse,anonyme,anormal,anxieux,
+anxiété,arraché,asperge,assiégé,associé,assorti,assoupi,attache,attardé,atteint,attendu,attrait,attrape,aurochs,austral,avarice,ballade,bandeau,banquet,barbier,bariolé,bascule,basilic,
+bastion,batteur,bibelot,billard,bivouac,boiteux,bosquet,bouffée,bouilli,bouquin,bourdon,brasier,briquet,brisant,brochet,brumeux,buvette,bécasse,cadenas,cadence,caduque,calcium,calepin,
+caleçon,calotte,calèche,camelot,capital,caporal,capsule,capture,casaque,cassant,cassure,cellule,chaland,chanvre,chardon,charité,charrue,chauffe,chausse,chaussé,chevelu,chevron,châssis,
+châtain,citerne,citoyen,civière,clairon,cocotte,collage,colonel,colosse,combiné,commère,compact,conduit,confins,congrès,conteur,contour,contrée,convenu,convive,coriace,corolle,corsage,
+costumé,coulant,coupant,couplet,coupure,couvent,coûteux,cresson,croisée,crottin,crudité,crémeux,créneau,culbute,cultivé,cuvette,cyclone,dactylo,dansant,dentelé,destiné,diplôme,disposé,
+dissipé,distant,dortoir,douteux,durable,découpé,défendu,dégoûté,délégué,démonté,dépassé,déplacé,déployé,dépêche,dérangé,déroute,désigné,détaché,détroit,emblème,embryon,emporté,emprunt,
+encadré,enclume,encrier,enfermé,enfoncé,engrais,entente,entrain,envieux,escarpé,escorte,escrime,estival,externe,exténué,facture,farceur,fardeau,faïence,fertile,fiction,finesse,fissure,
+flambée,forfait,formant,fortuné,fouille,fourchu,fresque,friture,froissé,fugitif,fâcheux,fébrile,fédéral,gamelle,garanti,garenne,gencive,girofle,glauque,glouton,glycine,gondole,goudron,
+gourmet,gousset,graphie,gravure,gymnase,habitat,habitué,harnais,hectare,herbeux,herbier,hirsute,hommage,hurlant,hygiène,hérissé,impasse,imprimé,imprévu,inanimé,incliné,incurvé,indemne,
+indigne,indécis,inexact,informe,injuste,inscrit,insensé,insigne,interne,inverse,javelot,kiosque,laineux,laitage,laiteux,laitier,lambeau,lamelle,lanceur,laquais,laurier,lexique,limaçon,
+literie,litière,livreur,lorgnon,losange,louange,loyauté,lugubre,luxueux,luzerne,lâcheté,lévrier,macadam,maillet,malaise,manette,mangeur,marâtre,maximal,mensuel,mention,messire,mimique,
+minable,minerai,modifié,molaire,monceau,montant,moraine,mordant,morsure,mortier,mouvant,muscade,musette,médiane,méprise,météore,nacelle,nageant,naïveté,neigeux,normand,notaire,néfaste,
+oblique,obstiné,odorant,ombrage,ombragé,omnibus,onzième,opinion,optique,orageux,orifice,oseille,paletot,palette,parapet,paresse,parlant,parleur,parrain,partage,partagé,partiel,pelisse,
+pension,phonème,pilotis,pintade,planeur,pommeau,portier,portion,posture,poterie,pourpre,poussée,procédé,prodige,prunier,précoce,préposé,présage,puceron,pupitre,pèlerin,périple,ralenti,
+rancune,reconnu,recours,rejoint,relâche,remords,remuant,renfort,repaire,rescapé,restant,retenue,rizière,rugueux,réalisé,réchaud,récital,réclame,réflexe,réglage,répandu,réservé,résigné,
+rêverie,sacoche,saillie,salaire,sanguin,sarment,scierie,sculpté,secteur,section,semence,senteur,sergent,serment,serveur,siamois,sidéral,sincère,soluble,sommier,sondage,songeur,soufflé,
+soupçon,soutenu,soutien,spectre,sublime,séchoir,taverne,tension,thermes,théorie,tombant,tonique,tornade,touareg,traînée,treille,tremble,tribune,tronçon,trouble,troublé,truelle,tumulte,
+tunique,typique,unisson,utilité,valable,velouté,verdict,vermeil,versant,version,vestige,vicomte,vigueur,visière,vitrail,vitrier,voilure,volière,véranda,vétéran,éboulis,échappé,échoppe,
+éclipse,écusson,édifice,égalité,éleveur,épanoui,étamine,étanche,évanoui,évaporé,éveillé,abordage,accompli,accroupi,accéléré,acheteur,adhésion,adoption,adorable,affaibli,affluent,agricole,
+agronome,alliance,allusion,almanach,alsacien,amandier,ambiance,ambition,ambulant,amertume,angoissé,anomalie,apparent,appliqué,aptitude,arachide,archipel,argentin,armateur,armature,arrivant,
+arrogant,articulé,atomique,attirail,aubépine,audience,auditeur,audition,automate,autonome,autorisé,aération,baigneur,bananier,bancaire,banquier,barbiche,barrette,barrique,bastille,bienfait,
+bienvenu,bleuâtre,bombarde,bouclier,brancard,breuvage,brochure,broderie,brouhaha,bâtonnet,béquille,calamité,calcaire,canadien,caniveau,cannelle,capiteux,cardinal,carillon,carriole,cendrier,
+cervelle,chaloupe,chanceux,chantant,chapelet,charmeur,chevalet,cinéaste,citation,civilisé,clapotis,classeur,cocotier,colonial,colossal,communal,complice,compteur,confiant,confondu,conforme,
+constant,corniche,corridor,couchage,courbure,courroie,coursier,couscous,coutelas,cramoisi,crasseux,crevasse,critique,croyable,crustacé,créateur,cuirasse,culturel,cyclisme,cylindre,dentaire,
+dernière,digestif,digitale,diligent,distinct,division,douanier,doublure,douzième,dressage,débarras,débutant,décalage,décharné,déchaîné,démesuré,dépliant,dépourvu,dérapage,désastre,désolant,
+détaillé,détritus,effectif,effronté,embarras,embrassé,emplâtre,emprunté,encolure,encombre,encombré,enflammé,engourdi,enseigne,entaille,entracte,entraide,entraîné,escapade,espiègle,esquisse,
+estuaire,excessif,exclusif,exigeant,exigence,exotique,fabrique,facilité,faisceau,fanfaron,farouche,faubourg,faucille,fauvette,fidélité,figurant,figurine,filature,fiévreux,flambant,flambeau,
+flanelle,flatteur,flottant,flotteur,forgeron,fortifié,fouillis,fourrage,fourreau,fracassé,fraction,fracture,fragment,fraisier,freinage,froideur,froidure,féerique,garantie,garderie,garrigue,
+glacière,glorieux,grimpant,grisâtre,grondant,gréement,guetteur,guimauve,guérison,géologue,haletant,handball,hargneux,harmonie,hautbois,hivernal,homogène,horloger,huitième,humanité,héritage,
+héritier,héroïque,ignorant,illuminé,illustre,immaculé,immortel,immédiat,imposant,impérial,inachevé,inaperçu,incarnat,incisive,incolore,indigène,inhabité,institut,instruit,intimité,intrigue,
+invasion,ironique,jalousie,jaquette,jardinet,javanais,jointure,jonction,justesse,laiterie,langueur,latitude,libraire,littoral,localité,locution,légitime,légèreté,macaroni,machette,maintien,
+majorité,marabout,marchant,marcheur,margelle,marinier,marquant,marqueur,marécage,maréchal,maturité,maussade,maîtrise,messager,migraine,minorité,mobilier,modelage,modestie,mollesse,monarque,
+monotone,moquerie,moquette,moralité,moucheté,moulinet,mousseux,multiple,médiocre,médiéval,méridien,naissant,narquois,neuvième,noblesse,nuisible,numéroté,occupant,oculaire,ombrelle,onctueux,
+organisé,oriental,ornement,pagaille,paiement,panoplie,panorama,panthéon,parasite,paravent,parcelle,paroisse,parterre,partisan,parution,paternel,patinage,pauvreté,persuadé,pilotage,pionnier,
+plaintif,plaisant,plancton,planteur,pleurant,pluvieux,pochette,polygone,portatif,poudreux,pressant,pressoir,prestige,primitif,probable,prodigue,prolongé,prononcé,prospère,prouesse,province,
+prunelle,précepte,prétendu,prétexte,pédestre,pédiatre,pénombre,querelle,rassasié,receveur,recourbé,registre,relation,remontée,remorque,renommée,renverse,renversé,reposant,revenant,rhubarbe,
+rocaille,roitelet,rotation,rudiment,ruminant,réacteur,récitant,régiment,réglisse,saillant,sarrasin,scorpion,scrupule,scénario,sentence,shopping,sibérien,sifflant,soigneux,sonorité,soucieux,
+soufflet,sournois,spacieux,strident,surcroît,suspense,symptôme,sécateur,sévérité,tactique,teinture,tendance,terminal,terminus,théâtral,timidité,tonalité,totalité,touchant,tourment,tournure,
+tranchée,traverse,traînant,tribunal,téléfilm,témérité,vaillant,vaniteux,variable,variante,veilleur,vendange,venimeux,ventouse,vermoulu,virtuose,visqueux,vitalité,vivacité,volatile,écarlate,
+éclosion,écossais,écouteur,écriteau,éducatif,égyptien,électeur,élégance,émeraude,émouvant,épuisant,éternité,éventuel,abasourdi,abondance,abreuvoir,absorbant,accidenté,accoutumé,acrylique,
+admiratif,adoration,affichage,aiguillon,alpinisme,amabilité,ambassade,ambitieux,amusement,animateur,antiquité,astronome,astucieux,astéroïde,attaquant,auditoire,auvergnat,aveuglant,aérodrome,
+balancier,barricade,bestiaire,bijoutier,botanique,bouquetin,bourgeois,bourrelet,bricolage,brigadier,brésilien,bulldozer,bâtisseur,cafétéria,calebasse,camomille,caravelle,carburant,cardiaque,
+caressant,cargaison,cataracte,cavalcade,caverneux,certitude,chalutier,changeant,charivari,charnière,charpente,chercheur,chirurgie,chronique,châtelain,cicatrice,classique,clientèle,cliquetis,
+colchique,colimaçon,collectif,collision,collégien,compresse,comptable,compétent,concentré,confluent,constitué,contrarié,convaincu,corneille,couchette,coussinet,culinaire,célébrité,céramique,
+dentition,devanture,dextérité,diagonale,diffusion,digestion,diplomate,disquette,distingué,débandade,déception,déchirant,déchirure,décollage,découpage,dégoûtant,dépannage,dépouille,dérisoire,
+désaccord,désemparé,déterminé,développé,enquêteur,entonnoir,entrelacs,entremets,enveloppé,envergure,espérance,expansion,expressif,fantassin,fascinant,favorable,financier,finissant,floraison,
+flottille,formalité,franchise,fraternel,fréquence,fréquenté,frôlement,fulgurant,gaucherie,gentleman,genévrier,glaciaire,goguenard,grandiose,graphique,géographe,herbivore,honnêteté,honorable,
+horoscope,hypothèse,illisible,imitation,immensité,imposteur,imprimeur,improvisé,inaudible,incertain,incessant,incomplet,incorrect,incrédule,indiscret,indulgent,influence,ingénieux,injustice,
+innocence,insolence,intensité,interview,intrépide,intuition,inversion,irritable,irruption,juxtaposé,laborieux,laboureur,langouste,languette,lassitude,livraison,locataire,longitude,longévité,
+magistral,magistrat,malchance,malicieux,maléfique,mangeoire,manivelle,mannequin,manuscrit,maquereau,margarine,migrateur,migration,minutieux,mollusque,monticule,mouillage,multitude,mécanisme,
+médaillon,mémorable,méprisant,métropole,météorite,narration,nervosité,nostalgie,nouveauté,numérique,nécessité,opérateur,outillage,paillasse,palpitant,papeterie,parallèle,parchemin,particule,
+passionné,pellicule,pentagone,perméable,pincement,pitoyable,plaisance,porcherie,privilège,procédure,programmé,promotion,précipice,précipité,préoccupé,prévision,périlleux,pétillant,pétrolier,
+quadrillé,quinzième,raccourci,ramassage,rapproché,rassurant,recherché,recouvert,redevance,redingote,religieux,rencontré,rendement,respectif,retroussé,rigoureux,rougeâtre,roulement,récepteur,
+réparable,résidence,résonance,réverbère,révérence,sanitaire,sarabande,sauveteur,sculpteur,serrurier,serviable,somnolent,somptueux,souffleur,souffrant,soupirail,souverain,splendeur,stabilité,
+structure,substance,successif,succulent,suppliant,survivant,sympathie,symphonie,séduisant,sélection,tapissier,tentacule,tentation,tintement,tisserand,tonnelier,tranchant,transfert,travaillé,
+trimestre,triomphal,tromperie,troublant,trousseau,tubercule,turbulent,téméraire,ténébreux,universel,vaillance,variation,varicelle,verdoyant,vermillon,vestibule,vibration,vigoureux,voisinage,
+vénérable,éclaircie,électoral,éloquence,émanation,énergique,épigastre,équilibré,étouffant,abominable,abricotier,accessible,accompagné,accrochage,adaptation,admirateur,adolescent,affolement,
+allégresse,annulation,antiquaire,antécédent,apiculteur,apocalypse,apostrophe,arbrisseau,architecte,argenterie,aromatique,artistique,assemblage,astronomie,athlétisme,avantageux,aventureux,
+aventurier,bandelette,bizarrerie,blanchâtre,bondissant,bouilloire,bouleversé,bourrasque,bousculade,braconnier,bredouille,bâillement,cacophonie,caricature,cathédrale,centenaire,chaleureux,
+chambellan,chandelier,charitable,charretier,chevauchée,chirurgien,choucroute,chrysalide,circulaire,commercial,communauté,communiqué,comparable,complainte,complicité,compétence,confection,
+confidence,confiserie,conséquent,contenance,contrainte,convenance,conviction,convoitise,coordonnée,coqueluche,courtoisie,croisement,croissance,descendant,diagnostic,didascalie,discipline,
+disponible,dispositif,douloureux,dédaigneux,dégagement,délectable,délégation,démontable,dénouement,désastreux,désertique,désolation,effroyable,embouchure,enchanteur,engagement,enlèvement,
+enseignant,entraînant,entraîneur,entêtement,espionnage,eucalyptus,exactitude,excellence,excitation,exemplaire,explicatif,expéditeur,flamboyant,foudroyant,frémissant,fédération,glissement,
+guitariste,guérisseur,générosité,harmonieux,hippocampe,hydrophile,hémisphère,imaginable,immobilité,impassible,impeccable,implacable,imprudence,impuissant,incubation,indicateur,indistinct,
+indulgence,industriel,indéniable,informatif,infraction,inhabituel,initiation,initiative,inoffensif,insatiable,insensible,insistance,insouciant,inspection,interloqué,interprète,intervalle,
+intonation,inventaire,inévitable,lamentable,lieutenant,limitation,lisibilité,littéraire,locomotion,légendaire,machiniste,magnétique,maladresse,malentendu,malfaisant,malhonnête,marécageux,
+maternelle,menuiserie,millimètre,miraculeux,modération,montagnard,montagneux,monumental,mousseline,mythologie,mélancolie,méridional,nonchalant,nourrisson,négligence,obligation,obligeance,
+obéissance,occidental,ondulation,onomatopée,orfèvrerie,originaire,partenaire,pathétique,patrouille,pensionnat,perfection,performant,persistant,philosophe,pigeonnier,planchette,possesseur,
+possession,postérieur,prestation,printanier,privilégié,procession,producteur,projection,prolifique,proportion,prospectus,protecteur,provenance,préfecture,préférable,prévention,périodique,
+quenouille,querelleur,recommandé,remorqueur,représenté,revêtement,rhumatisme,ricanement,rocailleux,ruisselant,récitation,réfectoire,régularité,réparateur,résolution,révélation,sablonneux,
+salutation,sautillant,scaphandre,scénariste,secondaire,sentinelle,signifiant,simplicité,solidarité,somnambule,soumission,spécialisé,spécialité,spécifique,stratagème,succession,suggestion,
+superficie,supplément,surnaturel,suspension,sécheresse,séparation,temporaire,tintamarre,torrentiel,traduction,transformé,transistor,transition,triomphant,trébuchant,tumultueux,télégraphe,
+téléviseur,université,utilisable,victorieux,vieillesse,violoniste,visibilité,volcanique,volontaire,volumineux,vulnérable,végétarien,zoologique,éboulement,ébullition,éclatement,écoulement,
+éprouvette,épuisement,étourderie,évaluation,acclamation,accueillant,acquisition,acrobatique,affectation,agriculture,ambassadeur,aménagement,appendicite,approbation,audiovisuel,authentique,
+autoritaire,balancement,bandoulière,bienfaiteur,bourgmestre,bourguignon,britannique,bruissement,carrosserie,championnat,charpentier,chirurgical,chronologie,commentaire,compositeur,
+connaisseur,constituant,contraction,culpabilité,cultivateur,diapositive,distinction,débordement,délicatesse,embarcadère,emportement,envahisseur,environnant,expérimenté,fantaisiste,
+footballeur,fourmilière,frissonnant,froissement,germination,gouvernante,grammatical,géométrique,habillement,hospitalité,hébergement,hétéroclite,impitoyable,inconscient,indigestion,
+indignation,infatigable,inflammable,innombrable,inoubliable,insatisfait,inspiration,instructeur,insuffisant,inséparable,introuvable,inépuisable,lamentation,littérature,malchanceux,
+malédiction,moissonneur,observateur,obstination,orientation,originalité,panoramique,performance,perspective,persévérant,pittoresque,piétinement,poissonneux,pourcentage,poussiéreux,
+prestigieux,progression,prélèvement,prétentieux,publication,pédagogique,quarantaine,ravissement,rayonnement,reboisement,regrettable,renaissance,respectueux,restriction,réclamation,
+répartition,scintillant,sensibilité,signalement,sophistiqué,soupçonneux,statistique,stéthoscope,supercherie,supposition,supériorité,susceptible,technologie,tempérament,touristique,
+trajectoire,translucide,vaccination,ventilateur,violoncelle,éblouissant,échafaudage,échantillon,élimination,énumération,épouvantail,évaporation,accumulation,amélioration,articulation,
+astronomique,attroupement,bienveillant,bouillonnant,canalisation,chlorophylle,chuchotement,cinquantaine,civilisation,complaisance,compréhensif,confidentiel,conservation,consommateur,
+consommation,constructeur,contemporain,contentement,destinataire,distributeur,distribution,débarquement,démangeaison,déménagement,désobéissant,embarquement,embarrassant,encourageant,
+encyclopédie,enseignement,enthousiaste,exploitation,frémissement,félicitation,gouvernement,géographique,hebdomadaire,humoristique,illustrateur,imprévisible,inaccessible,inadmissible,
+inauguration,incomparable,inconsolable,indifférence,indépendance,inexplicable,informatique,inimaginable,ininterrompu,intarissable,intellectuel,interrupteur,interruption,intervention,
+introduction,involontaire,invulnérable,irrésistible,magnétoscope,modification,motocyclette,municipalité,mélancolique,métamorphose,météorologie,observatoire,organisateur,parachutiste,
+paratonnerre,pensionnaire,personnalité,protestation,protubérance,préparatoire,présidentiel,raisonnement,redoublement,remplacement,reproduction,représentant,restauration,retardataire,
+retentissant,rudimentaire,réjouissance,saltimbanque,sensationnel,soustraction,stupéfaction,surlendemain,surveillance,transmission,transporteur,triangulaire,administratif,agglomération,
+apprentissage,assourdissant,atmosphérique,attendrissant,avertissement,bienveillance,bourdonnement,chronologique,circonférence,collaborateur,collaboration,concentration,conservatoire,
+considération,consternation,contemplation,contravention,convalescence,documentation,découragement,démonstration,départemental,environnement,fonctionnaire,fortification,impardonnable,
+inconfortable,informaticien,insaisissable,insurmontable,interlocuteur,intermédiaire,microscopique,méditerranéen,métropolitain,participation,pressentiment,professionnel,précipitation,
+préoccupation,questionnaire,rassemblement,reconnaissant,récapitulatif,réfléchissant,réglementaire,signalisation,spectaculaire,stationnement,subordination,transpiration,télégraphique,
+vraisemblable,éblouissement`
+};
 /* Mots qui, lus à l'envers, donnent un autre vrai mot */
 const DOUBLE_SENS = { star: 'rats', nez: 'zen', sac: 'cas', lac: 'cal', sel: 'les', port: 'trop', rap: 'par', animal: 'lamina', 'étape': 'épate', trace: 'écart', repas: 'saper', super: 'repus', savon: 'novas', 'Noël': 'Léon', bol: 'lob', top: 'pot', pot: 'top', air: 'ria', sud: 'dus',
-  son: 'nos', nom: 'mon', but: 'tub', cor: 'roc', roc: 'cor', tir: 'rit', rime: 'émir', soda: 'ados', stop: 'pots', selle: 'elles' };
+  son: 'nos', nom: 'mon', but: 'tub', cor: 'roc', roc: 'cor', tir: 'rit', rime: 'émir', soda: 'ados', stop: 'pots', selle: 'elles', sec: 'ces', rein: 'nier', trot: 'tort', tort: 'trot', 'écart': 'trace', aval: 'lava', casser: 'ressac' };
 
 /** Transforme un mot écrit normalement en mot de jeu. « œ » compte pour O + E ; espaces, tirets et apostrophes sont offerts. */
-function motDeJeu(texte, image = '') {
+function motDeJeu(texte, image = '', niv = 2) {
   const lettres = [...texte.trim().replace(/œ/g, 'oe').replace(/Œ/g, 'OE').toLocaleUpperCase('fr')];
   const nu = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase(), estLettre = c => /\p{L}/u.test(c);
   const base = lettres.map(nu), utiles = base.filter(estLettre);
-  return { texte: texte.trim(), image, lettres, base, fixe: lettres.map(c => !estLettre(c)), n: utiles.length,
+  return { texte: texte.trim(), image, niv, lettres, base, fixe: lettres.map(c => !estLettre(c)), n: utiles.length,
     palindrome: utiles.join('') === [...utiles].reverse().join(''), double: DOUBLE_SENS[texte.trim()] || null };
 }
-const MOTS = LISTE_MOTS.replace(/\n/g, '').split(',').filter(Boolean).map(x => { const [t, i = ''] = x.split('='); return motDeJeu(t, i); });
+const MOTS = Object.entries(LISTES_MOTS).flatMap(([niv, l]) => l.replace(/\n/g, '').split(',').filter(Boolean).map(x => { const [t, i = ''] = x.split('='); return motDeJeu(t, i, +niv); }));
 const MOTS_PAR_TAILLE = {}; MOTS.forEach(m => (MOTS_PAR_TAILLE[m.n] = MOTS_PAR_TAILLE[m.n] || []).push(m));
 const PALINDROMES = MOTS.filter(m => m.palindrome);
 const trouveMot = t => MOTS.find(m => m.texte === t) || motDeJeu(t);
 
 /* La mémoire : les derniers mots joués par chacun, d'une partie à l'autre. Un mot ne revient que quand tous ceux
    de sa longueur sont passés, ou presque ; et alors ce sont les plus anciens qui reviennent d'abord. */
-const MEMOIRE_MAX = 420;
+const MEMOIRE_MAX = 700;
 const Memoire = {
   get l() { const j = Jeu.j; if (!j) return []; if (!Array.isArray(j.recents)) j.recents = []; return j.recents; },
   retient(m) { const l = this.l, i = l.indexOf(m.texte); if (i >= 0) l.splice(i, 1); l.push(m.texte); if (l.length > MEMOIRE_MAX) l.splice(0, l.length - MEMOIRE_MAX); }
 };
-/** Tire un mot d'une longueur donnée, jamais vu dans la partie, ni dans les précédentes tant que c'est possible.
+/** Tire un mot : longueur `n`, jamais vu dans la partie, ni dans les précédentes tant que c'est possible.
+    `poids` : la part de chaque niveau de vocabulaire, par exemple { 1: .7, 2: .3 }.
     `alea` : un hasard partagé (défis) ; la mémoire du joueur ne compte alors pas, pour que tout le monde ait les mêmes mots. */
-function tireMot(n, dejaVus, alea) {
-  const h = alea || Math.random, rang = new Map((alea ? [] : Memoire.l).map((t, i) => [t, i])), libres = k => (MOTS_PAR_TAILLE[k] || []).filter(m => !dejaVus.has(m.texte) && !m.palindrome);
+function tireMot(n, dejaVus, alea, poids = { 1: 1 }) {
+  const h = alea || Math.random, rang = new Map((alea ? [] : Memoire.l).map((t, i) => [t, i])), permis = Object.keys(poids).map(Number).filter(k => poids[k] > 0);
+  let x = h() * permis.reduce((t, k) => t + poids[k], 0), voulu = permis[0]; for (const k of permis) { voulu = k; if ((x -= poids[k]) <= 0) break; }
+  const libres = (k, nivs) => (MOTS_PAR_TAILLE[k] || []).filter(m => nivs.includes(m.niv) && !dejaVus.has(m.texte) && !m.palindrome);
   const prend = l => { const m = l[Math.floor(h() * l.length)]; dejaVus.add(m.texte); if (!alea) Memoire.retient(m); return m; };
-  // 1. un mot jamais croisé récemment, quitte à changer un peu la longueur
-  for (const k of [n, n + 1, n - 1, n - 2, n + 2]) { const l = libres(k).filter(m => !rang.has(m.texte)); if (l.length) return prend(l); }
+  // 1. un mot jamais croisé récemment : d'abord du niveau et de la longueur voulus, puis juste à côté
+  for (const [nivs, tailles] of [[[voulu], [n]], [permis, [n]], [[voulu], [n + 1, n - 1]], [permis, [n - 2, n + 2]]]) for (const k of tailles) { const l = libres(k, nivs).filter(m => !rang.has(m.texte)); if (l.length) return prend(l); }
   // 2. sinon, l'un des plus anciens
-  for (const k of [n, n - 1, n + 1, n - 2, n + 2, n - 3, n + 3, n - 4]) { const l = libres(k); if (l.length) return prend(l.sort((a, b) => (rang.get(a.texte) ?? -1) - (rang.get(b.texte) ?? -1)).slice(0, Math.max(3, Math.ceil(l.length * .3)))); }
-  dejaVus.clear(); return tireMot(n, dejaVus, alea);
+  for (const nivs of [permis, [1, 2, 3]]) for (const k of [n, n - 1, n + 1, n - 2, n + 2, n - 3, n + 3, n - 4]) { const l = libres(k, nivs); if (l.length) return prend(l.sort((a, b) => (rang.get(a.texte) ?? -1) - (rang.get(b.texte) ?? -1)).slice(0, Math.max(3, Math.ceil(l.length * .3)))); }
+  dejaVus.clear(); return tireMot(n, dejaVus, alea, poids);
 }
 
 /* =====================================================================
@@ -816,7 +1119,7 @@ function simbaDortSVG() {
   <path d="M120 128C132 118 156 120 158 134C158 146 136 150 122 146Z" fill="${b}" stroke="${l}" stroke-width="3.500"/></g><g class="zzz" fill="none" stroke="#2F8DF0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M150 26h16l-16 18h16"/><path d="M178 6h12l-12 14h12"/></g></svg>`;
 }
 /** Point d'entrée unique : dessine n'importe quel personnage, animaux compris. */
-const dessine = (id, opt) => id === 'radar' ? radarSVG(opt) : id === 'simba' ? simbaSVG(opt) : perso(id, opt);
+const dessine = (id, opt) => id === 'radar' ? radarSVG(opt) : id === 'simba' ? simbaSVG(opt) : CREATURES[id] ? CREATURES[id](opt) : perso(id, opt);
 
 /* =====================================================================
    BOOZ STUDIO — le logo de l'éditeur, dessiné par le code.
@@ -831,6 +1134,79 @@ const logoBooz = ({ fond = true, encre = '#23235B' } = {}) => {
     <path class="bz-rire" d="M135 103Q156 121 177 103" fill="none" stroke="${encre}" stroke-width="8" stroke-linecap="round" pathLength="1"/>
     <text class="bz-st" x="156" y="156" text-anchor="middle" font-family="'Bagel Fat One','Arial Rounded MT Bold',sans-serif" font-size="35" letter-spacing="2.500" fill="${encre}">studio</text></svg>`;
 };
+
+/* =====================================================================
+   COCONUTS ET LES MÉCHANTS — dessinés par le code, comme les autres.
+   Le nom de chaque méchant se lit à l'envers : c'est son secret.
+     Siruos = Souris    Baronne Emmog = Gomme    Comte Elgnipé = Épingle
+   ===================================================================== */
+const _creature = (id, nom, vb, corps, opt = {}) => `<svg class="perso animal ${opt.classe || ''}" viewBox="${vb}" preserveAspectRatio="xMidYMax meet" data-id="${id}" data-yeux="${opt.yeux || 'ouverts'}" data-bouche="${opt.bouche || 'rire'}" role="img" aria-label="${nom}">${corps}</svg>`;
+
+/** Coconuts, perroquet gris du Gabon. Il répète tout, de travers. */
+function coconutsSVG(opt = {}) {
+  const o = '#4A5162', g = '#9BA4B4', c = '#C6CCD8', f = '#7D8797', plume = (x, y) => `<path d="M${x - 9} ${y}q9 11 18 0" fill="none" stroke="${o}" stroke-width="2.600" stroke-linecap="round" opacity=".38"/>`;
+  const aile = (s, k) => `<g transform="translate(${s < 0 ? 66 : 174} 140)"><g class="aile aile-${k}"><path d="M0 0C${s * 34} -10 ${s * 62} 14 ${s * 60} 52C${s * 48} 46 ${s * 44} 50 ${s * 40} 60C${s * 32} 52 ${s * 26} 54 ${s * 22} 64C${s * 14} 54 ${s * 2} 40 0 0Z" fill="${f}" stroke="${o}" stroke-width="3.500" stroke-linejoin="round"/><path d="M${s * 14} 16C${s * 32} 18 ${s * 42} 30 ${s * 44} 44" stroke="${o}" stroke-width="2.600" fill="none" opacity=".45" stroke-linecap="round"/></g></g>`;
+  return _creature('coconuts', 'Coconuts', '0 0 240 240', `<ellipse class="ombre-sol" cx="120" cy="228" rx="52" ry="8" fill="#23235B" opacity=".18"/><g class="corps-anim">
+    <path d="M100 196C92 216 92 232 100 238C106 232 108 228 112 224C114 232 118 238 122 239C126 236 128 230 129 224C134 230 140 234 146 234C150 222 146 206 138 194Z" fill="#E4304A" stroke="#8E1730" stroke-width="3.500" stroke-linejoin="round"/>${aile(-1, 'g')}${aile(1, 'd')}
+    <path d="M120 112C82 112 66 144 70 176C74 204 96 214 120 214C144 214 166 204 170 176C174 144 158 112 120 112Z" fill="${g}" stroke="${o}" stroke-width="3.500"/><path d="M120 128C98 130 88 152 92 176C96 196 108 204 120 204C132 204 144 196 148 176C152 152 142 130 120 128Z" fill="${c}"/>${[[106, 156], [130, 156], [94, 170], [118, 172], [142, 170], [106, 186], [130, 186]].map(p => plume(...p)).join('')}
+    <path d="M102 212l-6 13M102 212l1 15M102 212l8 12M138 212l-8 12M138 212l-1 15M138 212l6 13" stroke="#5B6272" stroke-width="5" stroke-linecap="round"/>
+    <path d="M106 34C94 16 104 4 112 2C110 14 114 20 120 26C120 10 130 -2 142 0C134 10 134 20 134 30C142 20 154 18 162 24C150 28 144 34 140 44Z" fill="${f}" stroke="${o}" stroke-width="3.500" stroke-linejoin="round"/>
+    <path d="M120 28C72 28 50 58 52 90C54 122 84 138 120 138C156 138 186 122 188 90C190 58 168 28 120 28Z" fill="${g}" stroke="${o}" stroke-width="3.500"/><path d="M84 62C64 66 58 84 62 100C66 116 84 122 100 114C112 108 114 78 108 68C102 60 92 60 84 62ZM156 62C176 66 182 84 178 100C174 116 156 122 140 114C128 108 126 78 132 68C138 60 148 60 156 62Z" fill="#F4F5F9"/>${[[104, 46], [122, 42], [140, 46]].map(p => plume(...p)).join('')}
+    <g class="yeux"><g class="y-ouverts"><circle cx="86" cy="88" r="21" fill="#FFE27A" stroke="${o}" stroke-width="3.500"/><circle cx="154" cy="86" r="17" fill="#FFE27A" stroke="${o}" stroke-width="3.500"/><g class="toupie-g"><circle cx="90" cy="90" r="9" fill="#1F1230"/><circle cx="87" cy="86" r="3.400" fill="#fff"/></g><g class="toupie-d"><circle cx="151" cy="84" r="5.500" fill="#1F1230"/><circle cx="149" cy="82" r="2" fill="#fff"/></g></g>
+    <g class="y-fermes"><path d="M68 92q18-20 36 0M138 90q16-18 32 0" stroke="#1F1230" stroke-width="5" fill="none" stroke-linecap="round"/></g><g class="y-coeurs">${place(P_COEUR, 86, 92, 1.7, '#FF4F9A')}${place(P_COEUR, 154, 90, 1.5, '#FF4F9A')}</g></g>
+    <g class="bec"><path class="bec-bas" d="M106 116C108 130 114 134 121 134C128 134 133 130 134 116Z" fill="#22242F" stroke="#0F1018" stroke-width="3" stroke-linejoin="round"/><path class="bec-bas" d="M113 122Q120 117 127 122Q126 130 120 130Q114 130 113 122Z" fill="#FF7E9D"/><path d="M98 104C100 88 140 88 142 104C144 116 134 118 130 122C128 126 124 130 120 130C117 126 116 122 111 119C104 116 97 114 98 104Z" fill="#3A3D4C" stroke="#15161F" stroke-width="3.500" stroke-linejoin="round"/><path d="M106 101q6-7 15-7" stroke="#8A90A4" stroke-width="4" fill="none" stroke-linecap="round"/></g></g>`, opt);
+}
+
+/* Le regard des méchants : paupières lourdes, sourcils en colère */
+const _oeilM = (x, y, s, iris, enc = '#2A1B3D') => `<g class="oeil"><ellipse cx="${x}" cy="${y}" rx="15" ry="16" fill="#fff" stroke="${enc}" stroke-width="3"/><circle cx="${x + s * 3}" cy="${y + 3}" r="8" fill="${iris}"/><circle cx="${x + s * 3}" cy="${y + 3}" r="4" fill="${enc}"/><circle cx="${x + s * 3 - 3}" cy="${y}" r="2.600" fill="#fff"/></g>`;
+const _yeuxM = (x1, x2, y, iris, pau, enc = '#2A1B3D') => `<g class="yeux"><g class="y-ouverts">${_oeilM(x1, y, 1, iris, enc)}${_oeilM(x2, y, -1, iris, enc)}<path d="M${x1 - 18} ${y - 20}H${x1 + 18}V${y - 3}Q${x1} ${y - 9} ${x1 - 18} ${y - 9}ZM${x2 - 18} ${y - 20}H${x2 + 18}V${y - 9}Q${x2} ${y - 9} ${x2 - 18} ${y - 3}Z" fill="${pau}"/><path d="M${x1 - 20} ${y - 21}L${x1 + 17} ${y - 8}M${x2 + 20} ${y - 21}L${x2 - 17} ${y - 8}" stroke="${enc}" stroke-width="6" stroke-linecap="round"/></g>
+  <g class="y-fermes"><path d="M${x1 - 15} ${y + 4}q15-16 30 0M${x2 - 15} ${y + 4}q15-16 30 0" stroke="${enc}" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+  <g class="y-surpris"><circle cx="${x1}" cy="${y}" r="17" fill="#fff" stroke="${enc}" stroke-width="3"/><circle cx="${x2}" cy="${y}" r="17" fill="#fff" stroke="${enc}" stroke-width="3"/><circle cx="${x1}" cy="${y}" r="4.500" fill="${enc}"/><circle cx="${x2}" cy="${y}" r="4.500" fill="${enc}"/><path d="M${x1 - 15} ${y - 27}q14-9 28-3M${x2 + 15} ${y - 27}q-14-9-28-3" stroke="${enc}" stroke-width="5" fill="none" stroke-linecap="round"/></g></g>`;
+
+/** Comte Elgnipé (« épingle ») : une tête d'épingle, un haut-de-forme, et la manie de percer les ballons. */
+function elgnipeSVG(opt = {}) {
+  const v = '#9A63DB', o = '#3A2160', n = '#2B2350';
+  return _creature('elgnipe', 'Comte Elgnipé', '-20 -10 280 300', `<ellipse class="ombre-sol" cx="120" cy="280" rx="54" ry="8" fill="#23235B" opacity=".18"/><g class="corps-anim">
+    <path d="M120 146C92 160 66 214 58 262C76 270 88 258 100 268C110 276 130 276 140 268C152 258 164 270 182 262C174 214 148 160 120 146Z" fill="${n}" stroke="#140F2C" stroke-width="3.500" stroke-linejoin="round"/><path d="M120 150C108 172 102 224 106 270H134C138 224 132 172 120 150Z" fill="#D63C8A" stroke="#7F1C50" stroke-width="3"/><path d="M104 266l-4 14h18l-2-12M136 266l4 14h-18l2-12" fill="#140F2C"/><circle cx="120" cy="188" r="4" fill="#FFD84D"/><circle cx="120" cy="208" r="4" fill="#FFD84D"/><circle cx="120" cy="228" r="4" fill="#FFD84D"/>
+    <path d="M78 158C96 150 144 150 162 158C156 172 140 166 120 166C100 166 84 172 78 158Z" fill="#D63C8A" stroke="#7F1C50" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="120" cy="104" r="58" fill="${v}" stroke="${o}" stroke-width="3.500"/><path d="M78 78C86 62 102 54 118 54" stroke="#D9BCFF" stroke-width="9" stroke-linecap="round" fill="none" opacity=".8"/>
+    <path d="M62 62C88 48 152 48 178 62C174 72 158 64 120 64C82 64 66 72 62 62Z" fill="${n}" stroke="#140F2C" stroke-width="3.500" stroke-linejoin="round"/><path d="M84 56L78 -2C96 -8 144 -8 162 -2L156 56C134 50 106 50 84 56Z" fill="${n}" stroke="#140F2C" stroke-width="3.500" stroke-linejoin="round"/><path d="M83 44C106 37 134 37 157 44L156 56C134 50 106 50 84 56Z" fill="#D63C8A"/>
+    ${_yeuxM(98, 142, 100, '#8CD61F', v, o)}<circle cx="142" cy="100" r="21" fill="none" stroke="#FFD84D" stroke-width="4"/><path d="M160 112Q170 136 158 156" stroke="#FFD84D" stroke-width="2.600" fill="none"/>
+    <g class="bouches"><g class="b-rire"><path d="M92 132Q120 146 148 132Q142 158 120 158Q98 158 92 132Z" fill="#3A1030" stroke="${o}" stroke-width="3" stroke-linejoin="round"/><path d="M100 136l5 9 6-7zM140 136l-5 9-6-7z" fill="#fff"/></g><g class="b-triste"><path d="M102 148Q120 134 138 148" fill="none" stroke="${o}" stroke-width="5" stroke-linecap="round"/></g><g class="b-oh"><ellipse cx="120" cy="146" rx="9" ry="11" fill="#3A1030" stroke="${o}" stroke-width="3"/></g></g>
+    <path d="M120 126C112 116 92 118 82 130C74 138 64 134 66 124C58 134 66 146 80 142C94 138 108 138 120 128C132 138 146 138 160 142C174 146 182 134 174 124C176 134 166 138 158 130C148 118 128 116 120 126Z" fill="${n}" stroke="#140F2C" stroke-width="2.500" stroke-linejoin="round"/>
+    <g class="lame"><path d="M176 196L10 246" stroke="#5F6B86" stroke-width="9" stroke-linecap="round"/><path d="M176 196L10 246" stroke="#DDE6F5" stroke-width="5" stroke-linecap="round"/><path d="M20 238L-14 254L16 251Z" fill="#DDE6F5" stroke="#5F6B86" stroke-width="2.500" stroke-linejoin="round"/><ellipse cx="186" cy="193" rx="14" ry="8" fill="none" stroke="#5F6B86" stroke-width="6" transform="rotate(-17 186 193)"/><path d="M150 164C170 172 176 184 170 198" stroke="${n}" stroke-width="20" stroke-linecap="round" fill="none"/><circle cx="168" cy="199" r="12" fill="#fff" stroke="${o}" stroke-width="3"/></g>
+    <path d="M90 164C72 172 62 186 60 200" stroke="${n}" stroke-width="20" stroke-linecap="round" fill="none"/><circle cx="59" cy="204" r="12" fill="#fff" stroke="${o}" stroke-width="3"/></g>`, opt);
+}
+
+/** Baronne Emmog (« gomme ») : elle efface tout ce qui lui déplaît. */
+function emmogSVG(opt = {}) {
+  const r = '#FF8FB8', b = '#5B8DEB', o = '#5A2A55';
+  return _creature('emmog', 'Baronne Emmog', '-10 -10 260 290', `<ellipse class="ombre-sol" cx="120" cy="270" rx="66" ry="8" fill="#23235B" opacity=".18"/><g class="corps-anim">
+    <path d="M96 244v20M144 244v20" stroke="${o}" stroke-width="10" stroke-linecap="round"/><path d="M84 268h20M136 268h20" stroke="#D63C8A" stroke-width="12" stroke-linecap="round"/>
+    <path d="M58 158C34 164 22 184 26 206" stroke="${r}" stroke-width="15" stroke-linecap="round" fill="none"/><path d="M182 158C208 158 220 140 214 118" stroke="${r}" stroke-width="15" stroke-linecap="round" fill="none"/><g transform="translate(214 112) rotate(16)"><path d="M0 6L-34 -32A48 48 0 0 1 34 -32Z" fill="#FFD84D" stroke="#B4790E" stroke-width="3" stroke-linejoin="round"/><path d="M0 6L-18 -41M0 6V-46M0 6L18 -41" stroke="#B4790E" stroke-width="2.500"/></g>
+    <path d="M72 50C74 38 84 32 96 32H146C160 32 168 40 169 52L176 226C176 240 168 248 154 248H84C70 248 63 240 64 226Z" fill="${r}" stroke="${o}" stroke-width="3.500" stroke-linejoin="round"/><path d="M66 184H174.500L176 226C176 240 168 248 154 248H84C70 248 63 240 64 226Z" fill="${b}"/><path d="M69 142C96 150 146 150 172 142L174 190C146 198 94 198 66 190Z" fill="#fff" stroke="${o}" stroke-width="3" stroke-linejoin="round"/><path d="M69 154C96 162 146 162 172.500 154" stroke="#D63C8A" stroke-width="5" fill="none"/><path d="M72 50C74 38 84 32 96 32H146C160 32 168 40 169 52L176 226C176 240 168 248 154 248H84C70 248 63 240 64 226Z" fill="none" stroke="${o}" stroke-width="3.500"/><path d="M84 50q4-8 16-8" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
+    <text x="120" y="184" text-anchor="middle" font-family="'Bagel Fat One',sans-serif" font-size="23" fill="${o}">GOMME</text>
+    <path d="M88 34C80 8 108 -6 124 2C138 -10 166 2 156 34C136 24 108 24 88 34Z" fill="#6B3FA0" stroke="#33195A" stroke-width="3.500" stroke-linejoin="round"/><path d="M150 14C168 -8 190 -8 200 4C186 2 174 10 160 26Z" fill="#8FE8C6" stroke="#22A574" stroke-width="3" stroke-linejoin="round"/><circle cx="122" cy="20" r="8" fill="#FFD84D" stroke="#B4790E" stroke-width="2.500"/>
+    ${_yeuxM(98, 142, 90, '#2FB0E8', '#C98BE0', o)}<path d="M80 84l-10-6M78 92l-11-1M160 84l10-6M162 92l11-1" stroke="${o}" stroke-width="4" stroke-linecap="round"/><ellipse cx="84" cy="112" rx="10" ry="6" fill="#F0588E" opacity=".6"/><ellipse cx="156" cy="112" rx="10" ry="6" fill="#F0588E" opacity=".6"/>
+    <g class="bouches"><g class="b-rire"><path d="M102 114Q120 122 138 114Q136 134 120 134Q104 134 102 114Z" fill="#6E1438" stroke="${o}" stroke-width="3" stroke-linejoin="round"/><path d="M110 129q10-6 20 0q-4 5-10 5t-10-5z" fill="#FF7E9D"/></g><g class="b-triste"><path d="M106 126Q120 114 134 126" fill="none" stroke="${o}" stroke-width="5" stroke-linecap="round"/></g><g class="b-oh"><ellipse cx="120" cy="122" rx="8" ry="10" fill="#6E1438" stroke="${o}" stroke-width="3"/></g></g></g>`, opt);
+}
+
+/** Siruos (« souris ») : le voleur de lettres, avec son masque et son sac. */
+function siruosSVG(opt = {}) {
+  const g = '#A9A3C4', o = '#4B4568', lettre = opt.lettre || 'A';
+  return _creature('siruos', 'Siruos', '0 0 250 240', `<ellipse class="ombre-sol" cx="118" cy="228" rx="62" ry="8" fill="#23235B" opacity=".18"/><g class="corps-anim">
+    <path d="M160 206C206 214 232 190 214 164" stroke="#E9A9C0" stroke-width="8" fill="none" stroke-linecap="round"/><g class="patte-g"><path d="M98 206v16h-14" stroke="${o}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g><g class="patte-d"><path d="M140 206v16h14" stroke="${o}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+    <path d="M118 128C88 130 74 158 76 184C78 206 96 214 118 214C140 214 160 206 162 184C164 158 148 130 118 128Z" fill="#fff" stroke="${o}" stroke-width="3.500"/><path d="M80 158q38 14 76 0M76 176q42 14 86 0M78 194q40 13 82 0" stroke="${o}" stroke-width="8" fill="none"/>
+    <g class="butin"><path d="M168 96C204 92 232 118 226 148C222 170 196 178 176 168C156 158 150 130 156 112Z" fill="#C98F55" stroke="#6E4317" stroke-width="3.500"/><path d="M160 102C166 92 178 92 184 98" stroke="#6E4317" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="194" cy="136" r="20" fill="#fff" stroke="#FF4F9A" stroke-width="4"/><text x="194" y="145" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="26" fill="#23235B">${lettre}</text><path d="M146 156C156 150 162 134 164 112" stroke="${g}" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="164" cy="108" r="9" fill="#F3C2D3" stroke="${o}" stroke-width="3"/></g>
+    <path d="M92 156C80 160 70 170 72 180" stroke="${g}" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="72" cy="183" r="9" fill="#F3C2D3" stroke="${o}" stroke-width="3"/>
+    <circle cx="66" cy="46" r="31" fill="${g}" stroke="${o}" stroke-width="3.500"/><circle cx="66" cy="48" r="19" fill="#F3B6CB"/><circle cx="168" cy="46" r="31" fill="${g}" stroke="${o}" stroke-width="3.500"/><circle cx="168" cy="48" r="19" fill="#F3B6CB"/>
+    <path d="M117 36C78 36 56 64 60 94C64 120 88 136 117 136C146 136 170 120 174 94C178 64 156 36 117 36Z" fill="${g}" stroke="${o}" stroke-width="3.500"/><path d="M60 78C78 66 98 70 117 80C136 70 156 66 174 78C178 100 160 112 142 108C130 106 124 100 117 98C110 100 104 106 92 108C74 112 56 100 60 78Z" fill="#2E2A48"/>
+    <g class="yeux"><g class="y-ouverts"><circle cx="90" cy="90" r="13" fill="#fff"/><circle cx="144" cy="90" r="13" fill="#fff"/><circle cx="94" cy="91" r="7" fill="#1F1230"/><circle cx="148" cy="91" r="7" fill="#1F1230"/><circle cx="91" cy="88" r="2.600" fill="#fff"/><circle cx="145" cy="88" r="2.600" fill="#fff"/></g><g class="y-fermes"><path d="M78 94q12-14 24 0M132 94q12-14 24 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g><g class="y-surpris"><circle cx="90" cy="90" r="14" fill="#fff"/><circle cx="144" cy="90" r="14" fill="#fff"/><circle cx="90" cy="90" r="3.600" fill="#1F1230"/><circle cx="144" cy="90" r="3.600" fill="#1F1230"/></g></g>
+    <path d="M109 108h16l-8 9z" fill="#FF7EA6" stroke="#A8385F" stroke-width="2.500" stroke-linejoin="round"/><path d="M102 121Q117 134 132 121" stroke="${o}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M112 125h10v8h-10z" fill="#fff" stroke="${o}" stroke-width="2"/><path d="M56 108l26 5M58 122l26-3M178 108l-26 5M176 122l-26-3" stroke="${o}" stroke-width="2.600" stroke-linecap="round" opacity=".6"/></g>`, opt);
+}
+const CREATURES = { coconuts: coconutsSVG, elgnipe: elgnipeSVG, emmog: emmogSVG, siruos: siruosSVG };
+const NOMS_CREATURES = { coconuts: 'Coconuts', elgnipe: 'Comte Elgnipé', emmog: 'Baronne Emmog', siruos: 'Siruos', radar: 'Radar', simba: 'Simba' };
+const MECHANTS = ['elgnipe', 'emmog', 'siruos'];
 
 /* =====================================================================
    OUTILS — petites fonctions partagées
@@ -1383,7 +1759,7 @@ class Partie {
   prochainMot() {
     if (this.mots && this.mots.length > this.idx) return this.mots[this.idx];
     let n; if (this.mode === 'infini') { const k = Math.floor(this.idx / 4), [a, b] = [[3, 4, 5][this.style], [8, 11, 13][this.style]]; n = Math.min(b, a + Math.floor(k * .7) + (this.idx % 3)); } else n = this.longueurs[Math.min(this.idx, this.longueurs.length - 1)];
-    return tireMot(n, this.vus);
+    return tireMot(n, this.vus, null, this.poids || this.S.mots(this.mode === 'infini' ? Math.min(6, Math.floor(this.idx / 5)) : 1));
   }
   suivant() {
     if (this.finie) return; this.idx++; const total = this.mode === 'infini' || this.boss ? Infinity : (this.mots ? this.mots.length : this.longueurs.length); if (this.idx >= total) return this.termine(true);
@@ -1673,9 +2049,9 @@ const Tournee = {
   },
   async joue(n) {
     if (Vies.etat().n <= 0) return Vies.vide(); const j = Jeu.j, f = ficheNiveau(n, j.style), M = MONDES[f.m]; const vus = new Set(); let mots = null;
-    if (f.histoire >= 0 && !j.vus['doux-' + f.histoire]) { const h = MOTS_DOUX[f.histoire].mots.map(trouveMot); h.forEach(m => vus.add(m.texte)); mots = [...h]; f.longueurs.slice(h.length).forEach((l, i) => mots.splice(1 + i * 2, 0, tireMot(l, vus))); }
-    else if (!f.boss) mots = f.longueurs.map(l => tireMot(l, vus));
-    j.echecs = j.echecs || {}; const pouce = 1 + Math.min(COUP_DE_POUCE.max, COUP_DE_POUCE.parEchec * (j.echecs[n] || 0)); clearInterval(Ecrans._h); const p = new Partie({ mode: 'niveau', n, style: j.style, mots, conte: f.histoire >= 0 && !j.vus['doux-' + f.histoire], longueurs: mots ? mots.map(m => m.n) : f.longueurs, effets: f.effets, pieges: f.pieges, melange: f.melange, boss: f.boss, coeursA: 7 + f.m, temps: l => f.temps(l) * pouce, decor: M.id, pupitre: M.pupitre }), r = await p.lance($('#ecran'));
+    if (f.histoire >= 0 && !j.vus['doux-' + f.histoire]) { const h = MOTS_DOUX[f.histoire].mots.map(trouveMot); h.forEach(m => vus.add(m.texte)); mots = [...h]; f.longueurs.slice(h.length).forEach((l, i) => mots.splice(1 + i * 2, 0, tireMot(l, vus, null, f.poids))); }
+    else if (!f.boss) mots = f.longueurs.map(l => tireMot(l, vus, null, f.poids));
+    j.echecs = j.echecs || {}; const pouce = 1 + Math.min(COUP_DE_POUCE.max, COUP_DE_POUCE.parEchec * (j.echecs[n] || 0)); clearInterval(Ecrans._h); const p = new Partie({ mode: 'niveau', n, style: j.style, poids: f.poids, mots, conte: f.histoire >= 0 && !j.vus['doux-' + f.histoire], longueurs: mots ? mots.map(m => m.n) : f.longueurs, effets: f.effets, pieges: f.pieges, melange: f.melange, boss: f.boss, coeursA: 7 + f.m, temps: l => f.temps(l) * pouce, decor: M.id, pupitre: M.pupitre }), r = await p.lance($('#ecran'));
     if (!r.gagne) { if (!r.abandon) j.echecs[n] = (j.echecs[n] || 0) + 1; Vies.perd(); return r.abandon ? Ecrans.va('carte', { vers: n }) : this.perdu(n, r, f); } delete j.echecs[n]; this.gagne(n, r, f);
   },
   async perdu(n, r, f) {
@@ -1702,7 +2078,7 @@ const Tournee = {
 };
 const Modes = {
   async jour() {
-    const j = Jeu.j, d = jourLocal(), al = graine('lpa' + d), vus = new Set(), mots = [4, 5, 5, 6, 6, 7, 7].map(n => tireMot(n, vus, al)); clearInterval(Ecrans._h); const S = STYLES[j.style], p = new Partie({ mode: 'jour', style: j.style, mots, longueurs: mots.map(m => m.n), temps: S.temps, decor: 'concert', pupitre: '#FF6FB1' }), r = await p.lance($('#ecran')); if (r.abandon) return Ecrans.va('jeux'); if (r.gagne) { const b = await Victoire.fete(); r.score += b * 10; }
+    const j = Jeu.j, d = jourLocal(), al = graine('lpa' + d), vus = new Set(), mots = [4, 5, 5, 6, 6, 7, 7].map((n, i) => tireMot(n, vus, al, i < 4 ? { 1: 1 } : { 1: .4, 2: .6 })); clearInterval(Ecrans._h); const S = STYLES[j.style], p = new Partie({ mode: 'jour', style: j.style, mots, longueurs: mots.map(m => m.n), temps: S.temps, decor: 'concert', pupitre: '#FF6FB1' }), r = await p.lance($('#ecran')); if (r.abandon) return Ecrans.va('jeux'); if (r.gagne) { const b = await Victoire.fete(); r.score += b * 10; }
     const premier = j.jour.date !== d; if (premier) { const h = new Date(); h.setDate(h.getDate() - 1); j.jour = { date: d, score: 0, serie: j.jour.date === jourLocal(h) ? j.jour.serie + 1 : 1 }; j.pops += 20; } const record = r.score > j.jour.score; j.jour.score = Math.max(j.jour.score, r.score); j.points += r.score; Jeu.sauve(); Son.musique('menu');
     const c = await Victoire.bilan({ titre: r.gagne ? 'Défi relevé !' : 'Beau concert !', r: { ...r, etoiles: r.gagne ? r.etoiles : 0 }, record: record && !premier, pops: premier ? 20 : 0, lignes: [['Mots réussis', `${r.resolus} sur 7`], ['Temps', `${Math.round(r.duree)} s`], ['Jours d’affilée', j.jour.serie]], boutons: [{ t: 'Copier mon score', v: 'c', c: 'bleu', i: 'partage' }, { t: 'Rejouer', v: 'r', i: 'rejoue' }, { t: 'Terminé', v: 0, c: 'rose' }] });
     if (c === 'c') { const t = `Léana Pop Anaél, défi du ${new Date().toLocaleDateString('fr-FR')} : ${nombre(j.jour.score)} points, ${r.resolus} mots sur 7 en ${Math.round(r.duree)} s. Tu fais mieux ?`; try { await navigator.clipboard.writeText(t); bulleInfo('Score copié ! Colle-le dans un message.'); } catch (e) { await dialogue({ titre: 'Ton score', texte: t }); } } if (c === 'r') return this.jour(); Ecrans.va('jeux');
@@ -1913,7 +2289,7 @@ const Duel = {
     Z.innerHTML = `<div class="duel">${cote(1, '#4AB8FF')}<div class="d-m"><div class="d-b">${COEUR_SVG('#FF2D86')}</div><button class="rondb" aria-label="Quitter">${ic('croix')}</button></div>${cote(0, '#FF8CC0')}</div>`;
     let pos = 0, fini = false, finir; const vus = new Set(), P = [], B = $('.d-b', Z), D = $('.duel', Z), fin = new Promise(r => finir = r);
     const situe = () => { const h = D.clientHeight / 2 - 60; B.style.transform = `translate(-50%,-50%) translateY(${(-pos / 3 * h).toFixed(0)}px)`; };
-    const nouveau = k => { if (fini) return; const [a, b] = [[3, 5], [4, 7], [6, 10]][this.niv[k]]; P[k].charge(tireMot(a + Math.floor(Math.random() * (b - a + 1)), vus), { pieges: this.niv[k] === 2 ? 1 : 0, guide: this.niv[k] < 2 }); };
+    const nouveau = k => { if (fini) return; const [a, b] = [[3, 5], [4, 7], [6, 10]][this.niv[k]]; P[k].charge(tireMot(a + Math.floor(Math.random() * (b - a + 1)), vus, null, STYLES[this.niv[k]].mots(1)), { pieges: this.niv[k] === 2 ? 1 : 0, guide: this.niv[k] < 2 }); };
     [0, 1].forEach(k => {
       const c = $(k ? '.haut-d' : '.bas-d', Z);
       P[k] = new Plateau({ envers: $('.envers', c), cases: $('.cases', c), tuiles: $('.tuiles', c) }, {

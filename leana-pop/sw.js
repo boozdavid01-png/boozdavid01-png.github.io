@@ -4,7 +4,7 @@
    sinon de la réserve du téléphone. Musiques, icônes et polices : réserve d'abord.
    N'agit que sur le dossier du jeu, jamais sur le reste du site.
    ===================================================================== */
-const VERSION = 'dfff9339f7', RESERVE = 'leana-pop-' + VERSION, SONS = 'leana-pop-sons', POLICES = 'leana-pop-polices';
+const VERSION = 'd2ce286951', RESERVE = 'leana-pop-' + VERSION, SONS = 'leana-pop-sons', POLICES = 'leana-pop-polices';
 const DEBUT = ['./', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/apple-touch-icon.png'], MUSIQUES = ["audio/menu.mp3", "audio/jeu.mp3", "audio/victoire.mp3", "audio/pop.mp3", "audio/boss.mp3"];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(RESERVE).then(c => c.addAll(DEBUT.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
