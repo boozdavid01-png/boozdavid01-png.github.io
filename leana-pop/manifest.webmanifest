@@ -1,0 +1,19 @@
+{
+  "id": "/leana-pop/",
+  "name": "Léana Pop Anaél",
+  "short_name": "Léana Pop",
+  "description": "Remets les mots à l'endroit avant que le ballon éclate !",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FF8CC0",
+  "theme_color": "#FF8CC0",
+  "categories": ["games", "kids", "education"],
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
