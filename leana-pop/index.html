@@ -1525,7 +1525,9 @@ const melangeTab = (t, alea = Math.random) => { const a = [...t]; for (let i = a
 const echappe = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 /** Le prénom du joueur, et comment Anaél l'entend depuis son miroir : David devient Divad. */
 const prenom = () => (Jeu.j?.nom || '').trim().split(/[ -]/)[0] || 'toi';
-const nomEnvers = () => { const n = [...prenom().toLowerCase()].reverse().join(''); return n[0].toUpperCase() + n.slice(1); };
+/* Certains prénoms retournés donnent un gros mot (Luc, Lucas, Lucie…) : ceux-là, on ne les retourne pas. */
+const VILAIN = /CUL|CON$|CONN|PUT[EA]|BITE|CHIE|PISS|MERD|SEX|NIQ|COUIL|PINE|SEIN|FESS|SALOP|VIOL|GARCE|PEDE|MORT|NEGR|CACA|PIPI|CROT|PROUT|BATARD|DEBIL|SUCE/;
+const nomEnvers = () => { const n = [...prenom().toLowerCase()].reverse().join(''); return n === 'rats' || VILAIN.test(n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase()) ? prenom() : n[0].toUpperCase() + n.slice(1); };
 const nomPalindrome = () => { const f = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); return f(prenom()) === f(nomEnvers()); };
 const nombre = n => Math.round(n).toLocaleString('fr-FR');
 const pluriel = (n, un, des) => `${nombre(n)} ${n > 1 ? des : un}`;
@@ -2924,7 +2926,7 @@ Object.assign(MINIS, {
       z.innerHTML = `<div class="per"><div class="pe-l"><div class="pe-h">${perso('leana', { buste: true, vb: TETE, look: Jeu.j.look })}</div><b class="pe-d"></b></div><div class="pe-c"><div class="pe-m"></div><div class="pe-o danse-doux">${coconutsSVG({ classe: 'bavarde' })}</div></div><button class="btn blanc pe-b">Il a tout bon !</button></div>`; const L = $('.pe-d', z), M = $('.pe-m', z), O = $('.pe-o .perso', z);
       const nouveau = () => {
         if (a.fini) return; const n = Math.min([6, 8, 10][a.style], [3, 4, 5][a.style] + Math.floor(bons / 3) + Math.floor(Math.random() * 2)); do m = tireMot(n, vus, null, STYLES[a.style].mots(1)); while (m.fixe.some(Boolean)); vus.add(m.texte); const juste = Math.random() < .2, b = [...m.lettres]; k = -1;
-        if (!juste) for (let i = 0; i < 40; i++) { const q = Math.floor(Math.random() * b.length), s = V.includes(m.base[q]) ? V : K, c = auHasard(s); if (c === m.base[q]) continue; const e = [...m.base]; e[q] = c; if (bases.has(e.join(''))) continue; k = q; b[q] = c; break; }
+        if (!juste) for (let i = 0; i < 40; i++) { const q = Math.floor(Math.random() * b.length), s = V.includes(m.base[q]) ? V : K, c = auHasard(s); if (c === m.base[q]) continue; const e = [...m.base]; e[q] = c; if (bases.has(e.join('')) || VILAIN.test(e.join(''))) continue; k = q; b[q] = c; break; }
         L.textContent = m.lettres.join(''); L.classList.remove('cache'); M.innerHTML = b.map((l, i) => `<button data-i="${i}" class="pm" style="--c:${TEINTES[i % 3]}"><b>${l}</b></button>`).join(''); M.style.setProperty('--tp', Math.min(innerWidth > 700 && innerHeight > 680 ? 96 : 64, (M.parentElement.clientWidth - 30) / (b.length * 1.120)).toFixed(1) + 'px'); O.classList.add('bavarde'); setTimeout(() => O.classList.remove('bavarde'), 700); for (let i = 0; i < 4; i++) setTimeout(() => !a.fini && Son.voixPerso('coconuts'), i * 110); anime(M, [{ transform: 'scale(.5)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.3,1.600,.5,1)' }); clearTimeout(tm); if (a.style) tm = setTimeout(() => L.classList.add('cache'), [0, 1900, 1150][a.style] + b.length * 90); ok = true;
       };
       const repond = (i, el) => {
