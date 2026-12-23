@@ -4,17 +4,17 @@
    sinon de la réserve du téléphone. Musiques, icônes et polices : réserve d'abord.
    N'agit que sur le dossier du jeu, jamais sur le reste du site.
    ===================================================================== */
-const VERSION = 'd2ce286951', RESERVE = 'leana-pop-' + VERSION, SONS = 'leana-pop-sons', POLICES = 'leana-pop-polices';
-const DEBUT = ['./', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/apple-touch-icon.png'], MUSIQUES = ["audio/menu.mp3", "audio/jeu.mp3", "audio/victoire.mp3", "audio/pop.mp3", "audio/boss.mp3"];
+const VERSION = 'd86e6621e6', RESERVE = 'leana-pop-' + VERSION, SONS = 'leana-pop-sons', POLICES = 'leana-pop-polices';
+const DEBUT = ['./', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/apple-touch-icon.png'], MUSIQUES = ["audio/menu_noel.mp3", "audio/menu.mp3", "audio/jeu.mp3", "audio/victoire.mp3", "audio/pop.mp3", "audio/mechant.mp3", "audio/plage.mp3", "audio/boss.mp3", "audio/arcade.mp3", "audio/bossa.mp3", "audio/envers.mp3", "audio/galaxie.mp3", "audio/menu_doux.mp3", "audio/miroirs.mp3", "audio/neon.mp3", "audio/nuages.mp3"];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(RESERVE).then(c => c.addAll(DEBUT.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith('leana-pop-') && ![RESERVE, SONS, POLICES].includes(k)) await caches.delete(k);
   await self.clients.claim();
-  // Les musiques arrivent ensuite, sans bloquer : le jeu entier marche alors sans réseau.
+  // Les musiques arrivent ensuite, sans bloquer : le jeu entier marche alors sans réseau. En « économie de données », on attend d'en avoir besoin.
   const c = await caches.open(SONS), voulus = new Set(MUSIQUES.map(u => new URL(u, self.registration.scope).href));
   for (const r of await c.keys()) if (!voulus.has(r.url)) await c.delete(r);
-  for (const u of voulus) if (!await c.match(u)) await c.add(u).catch(() => {});
+  if (!(self.navigator.connection && self.navigator.connection.saveData)) for (const u of voulus) if (!await c.match(u)) await c.add(u).catch(() => {});
 })()));
 
 const dansReserve = async (nom, req) => { const c = await caches.open(nom), deja = await c.match(req, { ignoreVary: true }); if (deja) return deja; const r = await fetch(req); if (r.ok) c.put(req, r.clone()); return r; };
