@@ -236,7 +236,11 @@ h1,h2,h3{font-family:var(--titre);font-weight:400;line-height:1.08;margin:0;text
 .mj-z{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 .memo{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--col),1fr);gap:10px;padding:8px 14px calc(var(--sb) + 16px);max-width:760px;width:100%;margin:0 auto;grid-auto-rows:1fr}.memo button{position:relative;perspective:600px;min-height:0}.memo i{position:absolute;inset:0;border-radius:20px;border:4px solid #fff;display:grid;place-items:center;transition:transform .28s;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}.memo .dos{background:#F23D8C;color:#fff}.memo .face{transform:rotateY(180deg)}.memo .face svg{height:100%;width:100%}.memo .on .dos{transform:rotateY(180deg)}.memo .on .face{transform:none}.memo .ok .face{border-color:#FFE27A}
 .chore{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;padding:4px 16px calc(var(--sb) + 18px);gap:10px}.ch-d{flex:1 1 0;min-height:0;aspect-ratio:320/454}.ch-d svg{height:100%}.ch-t{font-family:var(--titre);font-size:30px;color:#fff;text-shadow:0 3px 0 var(--vert-f)}.ch-p{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,420px)}.ch-p button{background:var(--c);border-radius:30px;height:clamp(70px,14vh,124px);box-shadow:0 8px 0 rgba(35,35,91,.28);display:grid;place-items:center;transition:.09s;border:5px solid transparent}.ch-p svg{height:clamp(46px,9vh,84px)}.ch-p .on{border-color:#fff;transform:translateY(5px) scale(.97);box-shadow:0 2px 0 rgba(35,35,91,.28);filter:brightness(1.220)}
-.ryt{flex:1;position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px;background:#1C2776;max-width:640px;width:100%;margin:0 auto;border-radius:30px 30px 0 0;overflow:hidden;touch-action:none}.ryt button{position:relative;background:rgba(255,255,255,.09);overflow:hidden}.ryt button.on{background:rgba(255,255,255,.26)}.ryt button::after{content:"";position:absolute;left:50%;top:84%;width:70px;height:70px;border-radius:50%;border:6px solid var(--c);background:rgba(255,255,255,.18);transform:translate(-50%,-50%)}.ryt b{position:absolute;left:50%;top:0;width:60px;height:60px;border-radius:50%;background:var(--c);border:5px solid #fff;z-index:2;pointer-events:none}.ry-j{position:absolute;left:50%;top:38%;transform:translateX(-50%);font-family:var(--titre);font-size:34px;white-space:nowrap;pointer-events:none;text-shadow:0 3px 0 rgba(16,21,74,.8);z-index:3}
+.ryt{flex:1;position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px;background:#1C2776;max-width:640px;width:100%;margin:0 auto;border-radius:30px 30px 0 0;overflow:hidden;touch-action:none}.ryt::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#FF4F9A,transparent 62%);opacity:calc(var(--pul,0)*.42);pointer-events:none}
+.ry-dj{position:absolute;left:50%;bottom:20%;width:min(46%,210px);transform:translateX(-50%);opacity:.26;pointer-events:none}
+.ryt button{position:relative;background:rgba(255,255,255,.09);overflow:hidden}.ryt button.on{background:linear-gradient(0deg,var(--c),rgba(255,255,255,.1) 70%)}.ryt button i{position:absolute;left:50%;top:83%;width:78px;height:78px;border-radius:50%;border:6px solid var(--c);background:rgba(255,255,255,.18);transform:translate(-50%,-50%);box-shadow:0 0 0 4px rgba(255,255,255,.14)}.ryt button.on i{background:#fff}
+.ryt b{position:absolute;left:50%;top:0;width:66px;height:66px;border-radius:50%;background:var(--c);border:5px solid #fff;z-index:2;pointer-events:none;display:grid;place-items:center;color:#fff;font:400 20px/1 var(--titre)}.ryt b.ch{border-style:dashed;font-size:26px}.ryt b.pris{opacity:0;scale:1.7;transition:opacity .16s,scale .16s}.ryt b.rate{opacity:0;transition:opacity .2s}
+.ry-j{position:absolute;left:50%;top:34%;transform:translateX(-50%);font-family:var(--titre);font-size:36px;white-space:nowrap;pointer-events:none;text-shadow:0 3px 0 rgba(16,21,74,.8);z-index:3}.ry-c{position:absolute;left:0;right:0;top:calc(34% + 46px);text-align:center;color:#fff;font-weight:700;font-size:20px;pointer-events:none;z-index:3}
 .plu{flex:1;position:relative;overflow:hidden;touch-action:none}.pl-p{position:absolute;bottom:0;left:50%;height:27%;aspect-ratio:320/404;transform:translateX(-50%)}.pl-p svg{height:100%}.panier{position:absolute;left:4%;right:4%;top:-9%;height:24%;background:#12946A;border-radius:10px 10px 40% 40%;border-top:9px solid #fff;z-index:-1}.pl-o{position:absolute;left:0;top:0;width:54px;height:54px;pointer-events:none}.pl-o svg{width:100%;height:100%;overflow:visible}
 .cou{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:12px;padding:6px 14px calc(var(--sb) + 18px);max-width:760px;width:100%;margin:0 auto}.cou button{position:relative;border-radius:50%/42%;background:#CDEBFF;border:8px solid #fff;overflow:hidden;box-shadow:0 7px 0 rgba(35,35,91,.22),inset 0 9px 0 rgba(35,35,91,.1)}.cou button:nth-child(3n+2){border-color:#8FE8C6}.cou i{position:absolute;inset:auto 0 0;height:94%;display:flex;justify-content:center;align-items:flex-end;transform:translateY(106%);transition:transform .15s ease-out}.cou .on i{transform:translateY(6%)}.cou i svg{height:100%;width:100%}
 /* ===== Duel ===== */
@@ -937,13 +941,17 @@ const Son = {
     } catch (e) { /* pas de son : le jeu reste jouable */ }
   },
   volumes() { if (!this.ctx) return; const t = this.ctx.currentTime; this.busMus.gain.setTargetAtTime(Jeu.reglages.musique * 1.05, t, .05); this.busSfx.gain.setTargetAtTime(Jeu.reglages.sons * 1.150, t, .05); },
-  _lance(nom, quand, fondu, boucle = true) {
+  /** Lance un morceau en boucle à partir d'une mesure donnée (négative : la fin de la boucle sert d'introduction). */
+  async lanceAvec(nom, mesure) {
+    if (!this.ctx) return null; this.stop(.05); await this.charge(nom); const p = await this._lance(nom, this.ctx.currentTime + .12, .03, true, mesure); if (!p) return null; this.voulue = this.pisteNom = nom; this.enPop = false; this.enCours = p; this.fond = null; return p;
+  },
+  _lance(nom, quand, fondu, boucle = true, mesure = 0) {
     return this.charge(nom).then(p => {
       if (!p || !this.ctx) return null;
       const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), T = PISTES[nom], q = Math.max(quand, c.currentTime + .03); s.buffer = p.b;
       const o = boucle ? MARGE_AUDIO + p.decal : p.decal; if (boucle) { s.loop = true; s.loopStart = o; s.loopEnd = o + T.mesures * MESURE; }
-      g.gain.setValueAtTime(0.0001, q); g.gain.linearRampToValueAtTime(T.gain, q + fondu); s.connect(g); g.connect(this.busMus); s.start(q, o);
-      return { nom, s, g, t0: q, L: T.mesures * MESURE };
+      g.gain.setValueAtTime(0.0001, q); g.gain.linearRampToValueAtTime(T.gain, q + fondu); s.connect(g); g.connect(this.busMus); const d = mesure * MESURE; s.start(q, o + (d < 0 ? T.mesures * MESURE + d : d));
+      return { nom, s, g, t0: q - d, L: T.mesures * MESURE };
     });
   },
   _coupe(p, quand, fondu) { if (!p) return; const g = p.g.gain, t = Math.max(quand, this.ctx.currentTime); g.cancelScheduledValues(t); g.setValueAtTime(Math.max(.0001, g.value), t); g.linearRampToValueAtTime(0.0001, t + fondu); try { p.s.stop(t + fondu + .05); } catch (e) { /* déjà arrêtée */ } },
@@ -1714,8 +1722,6 @@ const Modes = {
    MINI-JEUX — cinq classiques revisités, 30 à 70 secondes chacun.
    Un mini-jeu réussi rapporte des Pops, et une vie s'il en manque.
    ===================================================================== */
-/* Partition du jeu de rythme : [seconde, couloir], tirée de la vraie mélodie du refrain */
-const PARTITION = [[3.75,0],[3.984,1],[4.219,2],[4.688,2],[5.156,2],[5.391,1],[5.625,0],[6.562,1],[7.031,1],[7.5,0],[7.734,0],[7.969,1],[8.438,2],[8.906,1],[9.141,0],[9.375,0],[10.312,1],[10.781,1],[11.25,1],[11.484,1],[11.719,2],[12.188,2],[12.656,2],[13.125,1],[15.0,0],[15.234,0],[15.469,1],[15.938,2],[16.406,1],[16.641,0],[16.875,0],[17.812,1],[18.281,1],[18.75,0],[18.984,1],[19.219,2],[19.688,2],[20.156,2],[20.391,1],[20.625,0],[22.5,2],[22.852,2],[23.203,2],[23.438,1],[23.789,2],[24.141,2],[24.375,2],[25.078,1],[25.312,0],[25.781,1],[26.25,1],[26.484,1],[26.719,2],[27.188,2],[27.656,2],[28.594,0],[29.062,2],[29.531,1]];
 const vig = (c, x) => `<svg class="vig" viewBox="0 0 160 86" preserveAspectRatio="xMidYMid slice"><rect width="160" height="86" fill="${c}"/>${x}</svg>`;
 const MINIS = {
   /* ---------- Memory ---------- */
@@ -1751,34 +1757,8 @@ const MINIS = {
       montre();
     } },
 
-  /* ---------- Jeu de rythme, calé sur la musique ---------- */
-  rythme: { nom: 'En rythme !', court: 'Tape sur la musique', hote: 'otto', regle: 'Touche chaque couloir pile quand la bulle arrive sur le rond.', c: '#FF6FB1', duree: 0, silence: true,
-    vignette: () => vig('#23318F', [0, 1, 2].map(i => `<rect x="${25 + i * 38}" width="34" height="86" fill="#fff" opacity=".12"/><circle cx="${42 + i * 38}" cy="${[26, 52, 16][i]}" r="13" fill="${['#FF4F9A', '#4AB8FF', '#2BCB93'][i]}" stroke="#fff" stroke-width="3"/>`).join('') + '<path d="M20 72H140" stroke="#fff" stroke-width="5"/>'),
-    jeu(z, a) {
-      const ecart = [.44, .22, .1][a.style], T = [], CH = [1.700, 1.350, 1.050][a.style], cs = ['#FF4F9A', '#2F8DF0', '#1FB985']; let av = -9; for (const [t, v] of PARTITION) if (t - av >= ecart) { T.push({ t, v }); av = t; }
-      let bien = 0, combo = 0, t0 = null, sansSon = false;
-      z.innerHTML = `<div class="ryt">${[0, 1, 2].map(i => `<button data-v="${i}" style="--c:${cs[i]}" aria-label="Couloir ${i + 1}"></button>`).join('')}<p class="ry-j"></p></div>`; const R = $('.ryt', z), j = $('.ry-j', z), V = $$('[data-v]', z);
-      const dit = (x, c) => { j.textContent = x; j.style.color = c; anime(j, [{ transform: 'translateX(-50%) scale(1.500)' }, { transform: 'translateX(-50%) scale(1)' }], 160); };
-      const temps = () => sansSon ? performance.now() / 1000 - t0 : Son.ctx.currentTime - t0 - (Son.ctx.outputLatency || Son.ctx.baseLatency || 0);
-      const tape = v => {
-        V[v].classList.add('on'); setTimeout(() => V[v].classList.remove('on'), 110); if (t0 === null) return;
-        const t = temps(), n = T.filter(x => !x.ok && !x.rate && x.v === v && Math.abs(x.t - t) < .20).sort((x, y) => Math.abs(x.t - t) - Math.abs(y.t - t))[0]; if (!n) return;
-        const d = Math.abs(n.t - t), top = d < .075; n.ok = true; if (n.e) n.e.remove(); bien++; combo++; a.points((top ? 30 : 15) * Math.min(4, 1 + Math.floor(combo / 8))); dit(top ? (combo > 9 ? `Parfait ! ×${combo}` : 'Parfait !') : 'Bien !', top ? '#FFE27A' : '#fff');
-        const [X] = FX.ou(V[v]), b = R.getBoundingClientRect(), c = FX.c.getBoundingClientRect(); FX.gerbe(X, b.bottom - c.top - b.height * .16, top ? 10 : 5, ['etoile', 'coeur'], [cs[v], '#fff'], 230); vibre(9);
-      };
-      R.onpointerdown = e => { const b = e.target.closest('[data-v]'); if (b) tape(+b.dataset.v); }; a.touche = e => { const k = { ArrowLeft: 0, ArrowDown: 1, ArrowUp: 1, ArrowRight: 2, q: 0, s: 1, d: 2 }[e.key]; if (k !== undefined) tape(k); };
-      const boucle = () => {
-        if (a.fini) return; requestAnimationFrame(boucle); const t = temps(), H = R.clientHeight;
-        for (const n of T) {
-          if (n.ok || n.rate) continue; const r = (t - (n.t - CH)) / CH; if (r < 0) break;
-          if (!n.e) { n.e = cree(`<b style="--c:${cs[n.v]}"></b>`); V[n.v].append(n.e); } n.e.style.transform = `translate(-50%,${(r * H * .84 - 30).toFixed(1)}px)`;
-          if (t - n.t > .20) { n.rate = true; n.e.remove(); combo = 0; dit('Raté…', '#FFC2DE'); }
-        }
-        a.barre(1 - t / 30.500); if (t > 30.200) a.fin(bien / T.length >= [.5, .6, .72][a.style]);
-      };
-      dit('Prépare-toi…', '#fff');
-      (async () => { await Son.charge('pop'); Son.stop(.1); await attends(260); if (a.fini) return; await Son.musique('pop'); if (Son.enCours && Son.enCours.nom === 'pop') t0 = Son.enCours.t0; else { sansSon = true; t0 = performance.now() / 1000; } boucle(); })();
-    } },
+  /* Le jeu de rythme a son propre fichier : 81_rythme.js */
+  rythme: null,
 
   /* ---------- Pluie de cœurs ---------- */
   pluie: { nom: 'Pluie de cœurs', court: 'Attrape-les tous', hote: 'victoria', regle: 'Glisse ton doigt pour attraper les cœurs. Évite les nuages d’orage !', c: '#8FD5FF', duree: 35,
@@ -1855,6 +1835,66 @@ const Minijeu = {
     FX.vide(); if (c) return this.lance(cle, true); Son.musique('menu'); return r;
   }
 };
+
+/* =====================================================================
+   EN RYTHME ! — les bulles tombent pile sur ce qu'on entend.
+   La partition vient de la composition elle-même (pas de seizième de temps),
+   et le jeu mesure le retard du son (haut-parleur, casque Bluetooth…) pendant
+   l'échauffement, puis s'ajuste en douceur tout au long du morceau.
+   ===================================================================== */
+const CHANSONS = {
+  pop: { nom: 'Léana POP Anaél', bpm: 128, mesures: 16, intro: 2,
+    // pas:hauteur — la mélodie du refrain
+    mel: '0:76 2:78 4:81 8:85 12:81 14:78 16:76 32:76 34:80 36:83 40:88 44:83 46:80 48:78 64:76 66:78 68:81 72:85 76:81 78:78 80:76 96:81 98:81 100:83 104:85 108:83 112:81 128:76 130:78 132:81 136:85 140:81 142:78 144:76 160:76 162:80 164:83 168:88 172:83 174:80 176:78 192:86 195:85 198:83 200:81 203:83 206:85 208:83 214:80 216:76 220:80 224:81 226:81 228:83 232:85 236:88',
+    claps: [24, 28, 56, 60, 88, 92, 120, 124, 152, 156, 184, 188, 244, 248, 252],
+    chante: [[0, 'Lé a na POP A na él'], [32, 'na na na HEY na na na'], [64, 'Lé a na POP A na él'], [96, 'la la la la la la'], [128, 'Lé a na POP A na él'], [160, 'na na na HEY na na na'], [224, 'na na na na na']] }
+};
+/** Fabrique la partition selon le style : Mini suit les temps, Pop la mélodie, Idole ajoute les doubles. */
+function partition(cle, style) {
+  const C = CHANSONS[cle], P = 60 / C.bpm / 4, mel = C.mel.split(' ').map(x => x.split(':').map(Number)), hs = mel.map(x => x[1]).sort((a, b) => a - b), bas = hs[Math.floor(hs.length * .36)], haut = hs[Math.floor(hs.length * .70)], mots = {};
+  C.chante.forEach(([p0, t]) => { let i = mel.findIndex(x => x[0] >= p0); t.split(' ').forEach(s => { if (mel[i]) mots[mel[i][0]] = s; i++; }); });
+  const l = []; mel.forEach(([p, m]) => { if (style === 0 && p % 4) return; l.push({ p, v: m <= bas ? 0 : m <= haut ? 1 : 2, t: mots[p] || '', m }); });
+  C.claps.forEach((p, i) => { if (l.some(n => n.p === p)) return; l.push({ p, v: i % 2 ? 2 : 0, t: 'hey', m: 0 }); if (style === 2) l.push({ p, v: i % 2 ? 0 : 2, t: 'hey', m: 0, double: 1 }); });
+  if (style === 2) l.filter(n => n.t === 'POP').forEach(n => l.push({ ...n, v: 0, double: 1 }));
+  return { C, P, T: l.sort((a, b) => a.p - b.p).map(n => ({ ...n, s: n.p * P })) };
+}
+MINIS.rythme = { nom: 'En rythme !', court: 'Tape sur la musique', hote: 'otto', regle: 'Tape chaque bulle pile quand elle entre dans le rond. Les quatre premiers temps servent d’échauffement.', c: '#FF6FB1', duree: 0, silence: true,
+  vignette: () => vig('#23318F', [0, 1, 2].map(i => `<rect x="${25 + i * 38}" width="34" height="86" fill="#fff" opacity=".12"/><circle cx="${42 + i * 38}" cy="${[26, 52, 16][i]}" r="13" fill="${['#FF4F9A', '#4AB8FF', '#2BCB93'][i]}" stroke="#fff" stroke-width="3"/>`).join('') + '<path d="M20 72H140" stroke="#fff" stroke-width="5"/>'),
+  jeu(z, a) {
+    const cle = 'pop', { C, P, T } = partition(cle, a.style), MES = P * 16, NO = P * 4, cs = ['#FF4F9A', '#2F8DF0', '#1FB985'], CH = [2.050, 1.600, 1.250][a.style], F = [[.105, .17, .25], [.075, .13, .20], [.060, .105, .165]][a.style], total = C.mesures * MES;
+    // Échauffement : quatre temps juste avant le refrain, au centre
+    const chauffe = [-4, -3, -2, -1].map(k => ({ s: k * NO, v: 1, t: ['1', '2', '3', '4'][k + 4], chauffe: 1 })), N = [...chauffe, ...T];
+    let t0 = null, sansSon = false, bien = 0, combo = 0, meilleur = 0, ecarts = [], dernierBat = -99; let dec = Jeu.reglages.retard ?? (/iPhone|iPad|Android/.test(navigator.userAgent) ? .04 : 0);
+    z.innerHTML = `<div class="ryt"><div class="ry-dj danse-doux">${perso('otto', { bg: 'haut', md: 'platine', bouche: 'rire' })}</div>${[0, 1, 2].map(i => `<button data-v="${i}" style="--c:${cs[i]}" aria-label="Couloir ${i + 1}"><i></i></button>`).join('')}<p class="ry-j"></p><p class="ry-c"></p></div>`; const R = $('.ryt', z), j = $('.ry-j', z), cb = $('.ry-c', z), V = $$('[data-v]', z), RO = V.map(v => $('i', v)), dj = $('.ry-dj .perso', z);
+    const dit = (x, c) => { j.textContent = x; j.style.color = c; anime(j, [{ transform: 'translateX(-50%) scale(1.450)' }, { transform: 'translateX(-50%) scale(1)' }], 170); };
+    const brut = () => sansSon ? performance.now() / 1000 - t0 : Son.ctx.currentTime - t0 - (Son.ctx.outputLatency || 0), temps = () => brut() - dec;
+    const mediane = l => { const s = [...l].sort((x, y) => x - y); return s[s.length >> 1]; };
+    const ajuste = force => { if (ecarts.length < 3) return; const m = mediane(ecarts); if (Math.abs(m) > .012) dec = borne(dec + m * force, -.08, .42); ecarts = []; };
+    const tape = v => {
+      V[v].classList.add('on'); setTimeout(() => V[v].classList.remove('on'), 110); if (t0 === null) return; const t = temps();
+      // Échauffement : le premier temps pas encore tapé, même si le son arrive très en retard. Ensuite : la bulle la plus proche du bon couloir.
+      const n = N.find(x => x.chauffe && !x.ok && !x.rate && t - x.s > -.2 && t - x.s < .44) || N.filter(x => !x.ok && !x.rate && x.v === v && !x.chauffe && Math.abs(x.s - t) < F[2]).sort((x, y) => Math.abs(x.s - t) - Math.abs(y.s - t))[0]; if (!n) { if (t > 0) combo = 0; return; }
+      const d = t - n.s, e = Math.abs(d); n.ok = true; if (n.e) { const q = n.e; q.classList.add('pris'); setTimeout(() => q.remove(), 170); } ecarts.push(d); const [X] = FX.ou(V[v]), b = R.getBoundingClientRect(), c = FX.c.getBoundingClientRect(), Y = b.bottom - c.top - b.height * .17;
+      if (n.chauffe) { Son.popNote(2); dit('Tape encore !', '#fff'); FX.gerbe(X, Y, 5, ['coeur'], ['#fff'], 160); vibre(8); return; }
+      const top = e < F[0]; bien++; combo++; meilleur = Math.max(meilleur, combo); a.points((top ? 30 : e < F[1] ? 20 : 10) * Math.min(4, 1 + Math.floor(combo / 8))); dit(top ? 'Parfait !' : e < F[1] ? 'Super !' : d < 0 ? 'Un peu tôt' : 'Un peu tard', top ? '#FFE27A' : '#fff'); cb.textContent = combo > 3 ? `${combo} d’affilée` : '';
+      if (n.m) Son.cloche(n.m + 12, top ? .12 : .07); FX.gerbe(X, Y, top ? 11 : 5, ['etoile', 'coeur'], [cs[v], '#fff'], 240); vibre(top ? 12 : 7); if (combo % 10 === 0) { FX.canon(0, FX.h * .7, -1.100, 16); FX.canon(FX.w, FX.h * .7, -2.040, 16); }
+      if (ecarts.length >= 7) ajuste(.45);
+    };
+    R.onpointerdown = e => { const b = e.target.closest('[data-v]'); if (b) tape(+b.dataset.v); }; a.touche = e => { const k = { ArrowLeft: 0, ArrowDown: 1, ArrowUp: 1, ArrowRight: 2, q: 0, s: 1, d: 2, ' ': 1 }[e.key]; if (k !== undefined) { e.preventDefault(); tape(k); } };
+    const boucle = () => {
+      if (a.fini) return; requestAnimationFrame(boucle); const t = temps(), H = R.clientHeight, bat = ((t / NO) % 1 + 1) % 1, pul = calme() ? 0 : Math.pow(1 - bat, 3), nb = Math.floor(t / NO);
+      RO.forEach(r => r.style.transform = `translate(-50%,-50%) scale(${(1 + pul * .16).toFixed(3)})`); R.style.setProperty('--pul', pul.toFixed(2));
+      if (nb !== dernierBat) { dernierBat = nb; if (nb >= 0) { dj.dataset.bg = nb % 2 ? 'haut' : 'cote'; dj.dataset.bd = nb % 2 ? 'cote' : 'haut'; } if (nb === 0) { ajuste(1); dit('C’est parti !', '#FFE27A'); } }
+      for (const n of N) {
+        if (n.ok || n.rate) continue; const r = (t - (n.s - CH)) / CH; if (r < 0) break;
+        if (!n.e) { n.e = cree(`<b class="${n.chauffe ? 'ch' : ''}" style="--c:${n.chauffe ? '#8A93E8' : cs[n.v]}">${n.t}</b>`); V[n.v].append(n.e); } n.e.style.transform = `translate(-50%,${(r * H * .83 - 33).toFixed(1)}px)`;
+        if (t - n.s > (n.chauffe ? .44 : F[2])) { n.rate = true; const q = n.e; q.classList.add('rate'); setTimeout(() => q.remove(), 220); if (!n.chauffe) { combo = 0; cb.textContent = ''; } }
+      }
+      a.barre(1 - Math.max(0, t) / total); if (t > total - .2) { Jeu.reglages.retard = +dec.toFixed(3); Jeu.sauve(null); a.fin(bien / T.length >= [.45, .55, .68][a.style]); }
+    };
+    dit('Prépare-toi…', '#fff');
+    (async () => { await Son.charge(cle); Son.stop(.1); await attends(260); if (a.fini) return; const p = await Son.lanceAvec(cle, -C.intro); if (a.fini) return; if (p) t0 = p.t0; else { sansSon = true; t0 = performance.now() / 1000 + C.intro * MES; } boucle(); })();
+  } };
 
 /* =====================================================================
    DUEL FACE À FACE — deux joueurs, un écran : la moitié du haut est
