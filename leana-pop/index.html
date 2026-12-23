@@ -5,6 +5,7 @@
 <title>Léana Pop Anaél</title>
 <meta name="claude:search" content="Jeu de mots en français pour téléphone et tablette : un mot est affiché à l'envers et il faut le réécrire à l'endroit, lettre par lettre, avant qu'un ballon cœur éclate. 77 niveaux sur une carte de tournée K-pop, duels, mini-jeux, histoires, photocartes et loge. Style kawaii rose, bleu et vert, musique dansante. Proche d'un jeu de lettres façon puzzle mobile.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<script>if(navigator.standalone===true||matchMedia('(display-mode:standalone)').matches||matchMedia('(display-mode:fullscreen)').matches)document.documentElement.classList.add('installee')</script>
 <meta name="theme-color" content="#FF8CC0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -33,6 +34,8 @@
 --sh:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sg:env(safe-area-inset-left,0px);--sd:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#FF9CCB}
+/* jeu installé sur le téléphone : la page fait toute la hauteur de l'écran, sinon iOS 26 laisse une bande vide en bas */
+html.installee,html.installee body{height:100vh}html.installee{min-height:min(100lvh,calc(100% + env(safe-area-inset-top,0px)))}
 body{font:500 17px/1.45 var(--texte);color:var(--encre);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #app{position:fixed;inset:0;overflow:hidden;display:flex;flex-direction:column}
 #ecran{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
@@ -3139,6 +3142,25 @@ const Nouveautes = {
   Jeu.connecte(); document.addEventListener('sauvegarde-prete', () => { if (['carte', 'jeux', 'loge', 'album'].includes(Ecrans.nom) && !$('.voile') && !$('.histoire')) Ecrans.va(Ecrans.nom); });
   document.addEventListener('gesturestart', e => e.preventDefault()); document.addEventListener('contextmenu', e => { if (!e.target.closest('input,textarea')) e.preventDefault(); });
 })();
+
+/* =====================================================================
+   IPHONE, JEU INSTALLÉ — tout l'écran, jusqu'en bas.
+   iOS 26 donne d'abord à la page une hauteur trop courte de la zone de l'heure
+   (défaut WebKit 301108). La règle .installee (00_base.css) rend la page aussi haute que
+   l'écran : iOS lui rend alors toute la place. Le temps que ça se fasse, et si jamais ça ne
+   se faisait pas, la bande du bas prend la couleur de ce qui se trouve juste au-dessus.
+   ===================================================================== */
+const Bord = {
+  /** Points manquants en bas de l'écran (0 quand tout va bien). */
+  get trou() { const l = Math.min(screen.width, screen.height), h = Math.max(screen.width, screen.height), t = (innerWidth < innerHeight ? h : l) - innerHeight; return t > 15 && t < 90 ? t : 0; },
+  teinte() {
+    let e = document.elementFromPoint(6, innerHeight - 4); const t = e && e.closest('.titre'), d = t && t.querySelector('.t-r'); if (d) return getComputedStyle(d).getPropertyValue('--c1').trim() || '#2479E0';
+    for (; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/^rgba\(/.test(c)) return c; } return '#FF9CCB';
+  },
+  suit() { if (!this.trou) return; const c = this.teinte(); if (c === this._c) return; this._c = c; document.documentElement.style.background = document.body.style.background = c; },
+  veille() { const H = document.documentElement; if (!H.classList.contains('installee') || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return; this.suit(); setInterval(() => this.suit(), 300); }
+};
+Bord.veille();
 </script>
 </body>
 </html>
