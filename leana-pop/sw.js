@@ -4,7 +4,7 @@
    si elle arrive en entier ; sinon, de la réserve du téléphone. Musiques et icônes : réserve d'abord.
    N'agit que sur le dossier du jeu, jamais sur le reste du site.
    ===================================================================== */
-const VERSION = 'c7c4a2b111', RESERVE = 'leana-pop-' + VERSION, SONS = 'leana-pop-sons', RACINE = new URL('./', self.registration.scope);
+const VERSION = 'b05f48ddec', RESERVE = 'leana-pop-' + VERSION, SONS = 'leana-pop-sons', RACINE = new URL('./', self.registration.scope);
 const DEBUT = ['./', 'manifest.webmanifest', 'icones/icone-192.png', 'icones/apple-touch-icon.png'];
 const PAGES = ['aide.html', 'confidentialite.html'];      // gardées aussi, mais s'il en manque une, le jeu s'installe quand même
 /* Chaque morceau et l'empreinte de son contenu : une musique refaite sous le même nom est bien retéléchargée, les autres ne le sont pas. */
