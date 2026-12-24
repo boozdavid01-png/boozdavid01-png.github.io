@@ -618,7 +618,7 @@ main.arrive{animation:page .26s cubic-bezier(.2,.8,.3,1)}@keyframes page{from{tr
    Un palindrome de bout en bout : 7 mondes x 11 niveaux = 77 niveaux.
    Tout ce qui se règle (vies, durées, difficulté, boutique, pub) est ici.
    ===================================================================== */
-const VERSION = '2.1';
+const VERSION = '2.1.1';
 
 /* ---------- 1. COMMERCE : tout est prêt, tout est éteint ----------
    La version actuelle est gratuite, sans achat ni publicité.
@@ -2229,7 +2229,7 @@ const FX = {
   },
   ajoute(p) { if (this.l.length > 420) return; this.l.push({ vx: 0, vy: 0, g: 0, r: 0, vr: 0, a: 1, t: 0, vie: 1e9, s: 1, f: 1, ...p }); if (!this.actif) { this.actif = true; this._t = performance.now(); requestAnimationFrame(t => this.boucle(t)); } },
   boucle(t) {
-    const dt = Math.min(.05, (t - this._t) / 1000); this._t = t; const x = this.x, d = this.d; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, this.w, this.h);
+    const dt = borne((t - this._t) / 1000, 0, .05); this._t = t; const x = this.x, d = this.d; x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, this.w, this.h);
     this.l = this.l.filter(p => {
       p.t += dt; if (p.attente > 0) { p.attente -= dt; p.t = 0; return true; } p.vy += p.g * dt; p.vx *= Math.pow(p.f, dt * 60); p.vy *= Math.pow(p.f, dt * 60); p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
       const reste = 1 - p.t / p.vie; if (reste <= 0 || p.y < -160 || p.y > this.h + 260 || p.x < -200 || p.x > this.w + 200) return false; const a = p.a * Math.min(1, reste * (p.fondu || 4));
@@ -2496,7 +2496,8 @@ class Partie {
     this._taille = () => this.p.taille(); this._cache = () => { if (document.hidden && this.enCours) this.menuPause(); }; document.addEventListener('keydown', this._touche); addEventListener('resize', this._taille); document.addEventListener('visibilitychange', this._cache);
     this.allure = this.allure || 1; Son.musique(this.musique || (this.boss ? 'boss' : 'jeu'), this.allure); this._t = performance.now(); this._raf = requestAnimationFrame(t => this.boucle(t));
     if (this.boss) { this.dit(PHRASES.contre[this.adversaire] || 'Anaél, rends-nous le mot !'); setTimeout(() => this.ditA(this.replique()), 900); }
-    await this.compte(); this.suivant(); return new Promise(r => this._fin = r);
+    // La fin est attendue AVANT le « 3, 2, 1 » : quitter pendant le compte à rebours doit aussi rendre la main.
+    const fin = new Promise(r => this._fin = r); await this.compte(); this.suivant(); return fin;
   }
   /** Passe des perles au clavier (ou l'inverse) en plein mot, sans perdre les lettres déjà trouvées. */
   saisie(v) { if (v === this.clavier) return; this.clavier = v; if (this.p.verrou || !this.mot) return; const i = this.p.i, m = this.mot; this.p.charge(m, { ...this.optMot, clavier: v }); for (let k = 0; this.p.i < i && k < 30; k++) { this.p.verrou = false; const j = this.juste; this.juste = () => {}; this.p._pose(v ? null : this.p.perle(m.base[this.p.i])); this.juste = j; } }
@@ -2742,7 +2743,7 @@ const Victoire = {
       const c = cree('<canvas class="v-perles"></canvas>'); v.insertBefore(c, $('.v-gens', v)); const x = c.getContext('2d'), d = Math.min(2, devicePixelRatio || 1), W = v.clientWidth, H = v.clientHeight, n = calme() ? 16 : Math.min(96, Math.round(W / 5.500)), cs = ['#FF4F9A', '#4AB8FF', '#2BCB93', '#fff', '#FF9CCB', '#8FD5FF']; c.width = W * d; c.height = H * d; x.scale(d, d);
       const l = Array.from({ length: n }, (_, i) => ({ x: Math.random() * W, y: -30 - Math.random() * H * 1.300, vx: (Math.random() - .5) * 60, vy: 0, r: 12 + Math.random() * 12, c: cs[i % 6] })); let t = performance.now(), doigt = null, son = 0; const suit = e => { const r = c.getBoundingClientRect(); doigt = { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; }; $('#fx').addEventListener('pointermove', suit); $('#fx').addEventListener('pointerdown', suit);
       const pas = u => {
-        if (!c.isConnected || Victoire.v !== v) { $('#fx').removeEventListener('pointermove', suit); $('#fx').removeEventListener('pointerdown', suit); return; } requestAnimationFrame(pas); const dt = Math.min(.03, (u - t) / 1000); t = u;
+        if (!c.isConnected || Victoire.v !== v) { $('#fx').removeEventListener('pointermove', suit); $('#fx').removeEventListener('pointerdown', suit); return; } requestAnimationFrame(pas); const dt = borne((u - t) / 1000, 0, .03); t = u;
         for (const p of l) { p.vy += 1500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (doigt && u - doigt.t < 90) { const dx = p.x - doigt.x, dy = p.y - doigt.y, q = Math.hypot(dx, dy); if (q < 60 + p.r) { p.vx += dx / (q + 1) * 900 * dt * 8; p.vy -= 420 * dt * 8; } } }
         for (let k = 0; k < 3; k++) { for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const a = l[i], b = l[j], dx = b.x - a.x, dy = b.y - a.y, R = a.r + b.r; if (Math.abs(dx) > R || Math.abs(dy) > R) continue; const q = Math.hypot(dx, dy) || .01; if (q >= R) continue; const nx = dx / q, ny = dy / q, e = (R - q) * .5; a.x -= nx * e; a.y -= ny * e; b.x += nx * e; b.y += ny * e; const v2 = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (v2 < 0) { a.vx += nx * v2 * .6; a.vy += ny * v2 * .6; b.vx -= nx * v2 * .6; b.vy -= ny * v2 * .6; if (v2 < -260 && u - son > 55) { son = u; Son._osc(900 + Math.random() * 900, 700, .03, 'sine', .05); } } } for (const p of l) { if (p.x < p.r) { p.x = p.r; p.vx *= -.4; } if (p.x > W - p.r) { p.x = W - p.r; p.vx *= -.4; } if (p.y > H - p.r) { p.y = H - p.r; if (p.vy > 0) p.vy *= -.34; p.vx *= .97; } } }
         x.clearRect(0, 0, W, H); for (const p of l) { x.fillStyle = p.c; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 7); x.fill(); x.fillStyle = 'rgba(35,35,91,.13)'; x.beginPath(); x.arc(p.x, p.y, p.r, .3, 2.840); x.fill(); x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.ellipse(p.x - p.r * .35, p.y - p.r * .4, p.r * .24, p.r * .16, -.6, 0, 7); x.fill(); }
@@ -2766,7 +2767,8 @@ const Victoire = {
   async bilan({ titre, r, record, pops, boutons, etoiles = true, lignes = [], dit, avant = '' }) {
     const h = `${avant}${dit ? `<div class="r-dit"><span class="tete-moi">${tete(dit[0], dit[0] === 'leana' ? Jeu.j.look : undefined)}</span><p>${dit[1]}</p></div>` : ''}${etoiles ? `<div class="r-etoiles">${[0, 1, 2].map(i => `<span class="${i < r.etoiles ? 'oui' : ''}">${gemme('etoile', i === 1 ? 92 : 70)}</span>`).join('')}</div>` : ''}<p class="r-score"><b>0</b> points</p>${record ? '<p class="r-record">Nouveau record !</p>' : ''}${medaillons(lignes)}${pops ? `<p class="r-pops">${gemme('pops', 32)} <b>+${pops}</b> Pops</p>` : ''}${Quetes.lignes()}`;
     const p = dialogue({ titre, html: h, boutons, fermable: false, classe: 'resultat' }), v = dialogue.derniere; let t = 260; $$('.r-etoiles .oui', v).forEach((s, i) => { s.style.opacity = 0; setTimeout(() => { s.style.opacity = 1; Son.etoile(i); anime(s, [{ transform: 'scale(3) rotate(-50deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.3,1.400,.5,1)' }); const [x, y] = FX.ou(s); setTimeout(() => FX.gerbe(x, y, 12, ['etoile'], ['#FFC93C', '#FFE27A', '#fff'], 240), 200); }, t); t += 420; });
-    const b = $('.r-score b', v), t0 = performance.now(), dur = calme() ? 1 : 1100; const roule = x => { const k = Math.min(1, (x - t0) / dur); b.textContent = nombre(r.score * (1 - Math.pow(1 - k, 3))); if (k < 1 && b.isConnected) requestAnimationFrame(roule); }; requestAnimationFrame(roule); return p;
+    // l’heure donnée par requestAnimationFrame peut précéder performance.now() : sans borne basse, le compteur démarrait en négatif
+    const b = $('.r-score b', v), t0 = performance.now(), dur = calme() ? 1 : 1100; const roule = x => { const k = borne((x - t0) / dur, 0, 1); b.textContent = nombre(r.score * (1 - Math.pow(1 - k, 3))); if (k < 1 && b.isConnected) requestAnimationFrame(roule); }; requestAnimationFrame(roule); return p;
   }
 };
 
